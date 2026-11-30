@@ -7,6 +7,11 @@
 ## [미배포]
 
 ### 추가
+- **VS Code를 띄우지 않고 명령줄에서 빌드할 수 있습니다.** 확장 폴더의 `cli.js`를 Node.js로 실행합니다. `node cli.js build <md 파일…>`은 Build with Slidev 메뉴와 같은 파일을 md 옆에 만듭니다. `--format html` · `pdf` · `pptx` · `png` · `md` · `all`(기본값, HTML + PDF)로 형식을 고르고, `--password=<비밀번호>`를 붙이면 PDF를 그 비밀번호로 암호화합니다. 값 없이 `--password`만 쓰면 `openWithSlidev.pdfPassword`를 쓰고, 비어 있으면 오류로 끝납니다. 설정은 VS Code 사용자 `settings.json`과 md 위쪽의 가장 가까운 `.vscode/settings.json`에서 `openWithSlidev.*`를 읽고, `--set <이름>=<값>`으로 덮어씁니다. `--no-user-settings`는 설정 파일을 읽지 않습니다. Slidev로 만들지 않은 같은 이름의 `.html`이나 PNG가 아닌 파일이 든 `-png` 폴더는 덮어쓰지 않고 오류로 끝나며, `--force`를 붙이면 덮어씁니다. Slidev · 테마 캐시 · Playwright는 확장이 쓰는 것을 그대로 씁니다. 만든 파일의 경로를 표준 출력에 한 줄씩 찍고, 하나라도 실패하면 종료 코드 1로 끝납니다. 스크립트나 AI 에이전트가 VS Code 없이 빌드할 때 씁니다.
+
+## [0.11.0] - 2026-11-26
+
+### 추가
 - **링크로 빌드를 시작할 수 있습니다.** `vscode://leekh.open-with-slidev/build?file=<md 절대 경로>`를 열면(터미널에서 macOS `open`, Windows `start`) 그 md를 빌드합니다. `&format=html` · `pdf` · `all`(기본값, HTML + PDF 일괄 빌드)로 형식을 고르고, `&password=<비밀번호>`를 붙이면 PDF를 그 비밀번호로 암호화합니다. 값 없이 `&password`만 붙이면 비밀번호 설정 메뉴처럼 `openWithSlidev.pdfPassword`(비어 있으면 입력 창)를 씁니다. `file`을 여러 번 쓰면 차례로 빌드합니다. 스크립트나 AI 에이전트가 VS Code 밖에서 빌드를 맡길 때 씁니다. 외부 웹 페이지도 이 링크를 열 수 있으므로, VS Code에 열린 작업 폴더 안의 `.md`만 빌드합니다.
 
 ## [0.10.0] - 2026-11-11

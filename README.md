@@ -26,6 +26,7 @@
 - **PDF · PPTX · PNG · Markdown으로 내보내기**: 같은 하위 메뉴에서 고릅니다. Playwright(Chromium)가 필요하며, 없으면 직접 설치할 명령을 알림으로 안내합니다.
 - **비밀번호가 걸린 PDF**: 하위 메뉴의 `PDF (.pdf, 비밀번호 설정)`을 고르면 비밀번호를 입력받아 PDF를 암호화합니다. 설정에 기본 비밀번호를 적어 두면 묻지 않고 그 값을 씁니다.
 - **HTML과 PDF 일괄 빌드**: 메뉴 하나로 HTML 한 파일과 PDF를 함께 만듭니다. PDF에 비밀번호를 거는 메뉴도 따로 있습니다.
+- **명령줄 빌드**: VS Code를 띄우지 않고 터미널에서 같은 빌드를 실행합니다. 스크립트나 AI 에이전트에게 맡길 때 씁니다.
 - **터미널에서 실행**: 서버는 `Slidev: 파일명` 터미널에서 돌고, 같은 파일을 다시 열면 그 터미널을 보여 주고 슬라이드를 브라우저(또는 Simple Browser)에 다시 띄우거나(기본) 서버를 다시 띄웁니다.
 
 ## 준비물
@@ -127,6 +128,35 @@ start "" "vscode://leekh.open-with-slidev/build?file=C:/절대/경로/slides.md&
 | `password` | `password=<비밀번호>`는 PDF를 그 비밀번호로 암호화. 값 없이 `password`만 쓰면 [PDF 비밀번호](#pdf-비밀번호)와 같이 정함. 특수문자는 URL 인코딩 |
 
 외부 웹 페이지도 이 링크를 열 수 있으므로, VS Code에 열린 작업 폴더 안의 `.md`만 빌드하고 그 밖의 경로는 오류 알림을 띄웁니다.
+
+#### 명령줄로 빌드
+
+VS Code를 띄우지 않고 터미널에서 빌드합니다. 스크립트나 AI 에이전트에게 맡길 때 씁니다. 확장을 설치하면 확장 폴더에 `cli.js`가 함께 들어 있고, Node.js로 실행합니다.
+
+```sh
+# macOS · Linux
+CLI="$(ls -d ~/.vscode/extensions/leekh.open-with-slidev-*/cli.js | tail -1)"
+node "$CLI" build slides.md                            # slides.html + slides.pdf
+node "$CLI" build a.md b.md --format pdf --password=1234
+```
+
+```powershell
+# Windows PowerShell
+$cli = (Get-ChildItem "$env:USERPROFILE\.vscode\extensions\leekh.open-with-slidev-*\cli.js" | Select-Object -Last 1).FullName
+node $cli build slides.md
+```
+
+| 옵션 | 하는 일 |
+|:--|:--|
+| `--format <형식>` | `html` · `pdf` · `pptx` · `png` · `md` · `all`. 기본값 `all`(일괄 빌드와 같음) |
+| `--password=<비밀번호>` | PDF를 그 비밀번호로 암호화. 값 없이 `--password`만 쓰면 `pdfPassword` 설정을 쓰고, 비어 있으면 오류. `--format pdf` · `all`에서만 |
+| `--set <이름>=<값>` | 설정 하나를 덮어씀. 이름은 `openWithSlidev.`을 뺀 것. 예: `--set defaultTheme=seriph` |
+| `--no-user-settings` | VS Code의 `settings.json`을 읽지 않고 기본값에서 시작 |
+| `--force` | Slidev로 만들지 않은 같은 이름의 `.html`, PNG가 아닌 파일이 든 `-png` 폴더도 덮어씀. 없으면 오류로 끝남 |
+
+- 결과 파일의 이름과 위치는 Build with Slidev 메뉴와 같습니다. Slidev(프로젝트 → 전역), 내장 테마 캐시, Playwright도 확장이 쓰는 것을 그대로 씁니다. Slidev나 Playwright가 없으면 설치 명령을 알리고 끝납니다.
+- 설정은 VS Code 사용자 `settings.json` → md 위쪽의 가장 가까운 `.vscode/settings.json` → `--set` 순서로 읽고, 뒤의 것이 앞의 것을 덮어씁니다. 그 `.vscode` 폴더가 있는 곳을 작업 폴더로 봅니다.
+- 만든 파일의 경로를 표준 출력에 한 줄씩 찍고, 진행 로그는 표준 오류로 냅니다. 하나라도 실패하면 종료 코드 1, 명령을 잘못 쓰면 2로 끝납니다.
 
 ## 내장 테마
 

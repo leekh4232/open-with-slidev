@@ -197,6 +197,64 @@ function resolveTheme(value, root) {
   return fs.existsSync(abs) ? abs : v
 }
 
+/** 쓸 테마를 정한다 (확장과 명령줄 cli.js 공통). get(이름) 은 openWithSlidev.* 설정값.
+ *  ① 프런트매터에 이름이 있고 프로젝트에 그 패키지가 없는데 내장 목록에 있으면 캐시에서 ② 프런트매터에 없으면 defaultThemePath > defaultTheme(내장).
+ *  { fm: 프런트매터 theme, themeArg: --theme 로 넘길 값, entry: 캐시에 준비해 그 경로를 --theme 로 넘길 내장 테마, themeMissing: 프로젝트에도 내장 목록에도 없는 프런트매터 테마 이름 } */
+function themePlan(file, root, get) {
+  let text = ''
+  try { text = fs.readFileSync(file, 'utf8') } catch { /* 읽기 실패: 테마 처리 생략 */ }
+  const fm = frontmatterTheme(text)
+  let themeArg = '', entry = null
+  let themeMissing = ''   // Slidev 가 npm 설치를 묻고, 패키지가 없으면 실패한다
+  if (fm) {
+    if (!isPathLike(fm) && !themeCandidates(fm).some(cand => findLocalPackage(path.dirname(file), cand) || findLocalPackage(root, cand))) {
+      entry = catalogEntry(fm)
+      if (!entry) themeMissing = fm
+    }
+  } else {
+    const custom = (get('defaultThemePath') || '').trim()
+    const sel = get('defaultTheme') || ''
+    if (custom) themeArg = resolveTheme(custom, root)
+    else if (sel && BY_ID.has(sel)) entry = BY_ID.get(sel)
+  }
+  return { fm, themeArg, entry, themeMissing }
+}
+
+// ---------- 빌드·내보내기 (확장과 명령줄 cli.js 공통) ----------
+/** 내보내기 형식. out(md 경로) → 결과 경로. png 는 폴더(Slidev 가 비우고 다시 만든다), md 는 PNG 를 md 와 같은 폴더에 쓰므로 원본을 덮지 않게 하위 폴더로 보낸다. */
+const EXPORTS = {
+  pdf: { name: 'PDF', out: f => f.replace(/\.md$/i, '.pdf') },
+  pptx: { name: 'PPTX', out: f => f.replace(/\.md$/i, '.pptx') },
+  png: { name: 'PNG', out: f => f.replace(/\.md$/i, '-png'), dir: true },
+  md: { name: 'Markdown', out: f => path.join(f.replace(/\.md$/i, '-md'), path.basename(f)) },
+}
+/** root 에서 돌릴 `slidev export` 명령. */
+function exportCommand(pkg, root, file, format, outPath, themeArg) {
+  return `node "${slidevBin(pkg)}" export "${path.relative(root, file)}" --format ${format} --output "${outPath}"${themeArg ? ` --theme "${themeArg}"` : ''}`
+}
+/** 같은 이름의 html 이 이미 있고 Slidev 로 만든 것이 아닌가 (덮어쓰기 전에 확인할 대상). */
+function foreignHtml(outFile) {
+  return fs.existsSync(outFile) && !fs.readFileSync(outFile, 'utf8').slice(0, 4000).includes('property="slidev:version"')
+}
+/** png 폴더에 PNG 가 아닌 파일이 들어 있는가 (Slidev 가 폴더를 통째로 지우므로 확인할 대상). */
+function foreignPngDir(dir) {
+  return fs.existsSync(dir) && fs.readdirSync(dir).some(n => !/\.png$/i.test(n))
+}
+/** slidev export 가 슬라이드를 찍는 데 쓰는 Playwright. 프로젝트(root 위쪽 node_modules)나 전역(npm -g)에 있는가. */
+const PW_PKG = 'playwright-chromium'
+async function globalPlaywright() { const g = await npmGlobalRoot(); const d = g && path.join(g, PW_PKG); return d && fs.existsSync(path.join(d, 'package.json')) ? d : null }
+async function hasPlaywright(root) { return Boolean(findLocalPackage(root, PW_PKG) || await globalPlaywright()) }
+/** PDF 비밀번호용 qpdf-wasm. 도구 캐시(toolsDir)에 한 번만 받아 모든 프로젝트에서 쓴다. */
+const QPDF_PKG = '@neslinesli93/qpdf-wasm'
+function qpdfDir(toolsDir) { const p = path.join(toolsDir, 'node_modules', QPDF_PKG); return fs.existsSync(path.join(p, 'dist', 'qpdf.js')) ? p : null }
+function installQpdf(toolsDir, opts = {}) {
+  fs.mkdirSync(toolsDir, { recursive: true })
+  const pkg = path.join(toolsDir, 'package.json')
+  if (!fs.existsSync(pkg)) fs.writeFileSync(pkg, JSON.stringify({ name: 'open-with-slidev-tools', private: true, description: 'Open with Slidev 익스텐션이 내려받은 도구 캐시' }, null, 2))
+  if (!fs.existsSync(path.join(toolsDir, '.npmrc'))) fs.writeFileSync(path.join(toolsDir, '.npmrc'), 'audit=false\nfund=false\nprogress=false\nfetch-retries=5\nfetch-timeout=600000\n')
+  return runNpm(toolsDir, `install --loglevel=http "${QPDF_PKG}"`, opts)
+}
+
 /** host 에서 port 를 열 수 있는가. 이미 쓰는 중(EADDRINUSE)일 때만 false — IPv6 가 없는 환경의 ::1 오류 등은 비어 있는 것으로 본다. */
 function portFree(port, host) {
   return new Promise(resolve => {
@@ -435,24 +493,8 @@ function activate(context) {
    *  { fm: 프런트매터 theme, themeArg: --theme 로 넘길 값, themeMissing: 프로젝트에도 내장 목록에도 없는 프런트매터 테마 이름 } */
   const themeFor = async (file, root) => {
     const c = cfg()
-    let text = ''
-    try { text = fs.readFileSync(file, 'utf8') } catch { /* 읽기 실패: 테마 처리 생략 */ }
-    const fm = frontmatterTheme(text)
-    let themeArg = ''
-    let themeMissing = ''   // Slidev 가 npm 설치를 묻고, 패키지가 없으면 실패한다
-    if (fm) {
-      if (!isPathLike(fm) && !themeCandidates(fm).some(cand => findLocalPackage(path.dirname(file), cand) || findLocalPackage(root, cand))) {
-        const entry = catalogEntry(fm)
-        if (entry) themeArg = (await ensureTheme(entry)) || ''
-        else themeMissing = fm
-      }
-    } else {
-      const custom = (c.get('defaultThemePath') || '').trim()
-      const sel = c.get('defaultTheme', '')
-      if (custom) themeArg = resolveTheme(custom, root)
-      else if (sel && BY_ID.has(sel)) themeArg = (await ensureTheme(BY_ID.get(sel))) || ''
-    }
-    return { fm, themeArg, themeMissing }
+    const { fm, themeArg, entry, themeMissing } = themePlan(file, root, k => c.get(k))
+    return { fm, themeArg: entry ? (await ensureTheme(entry)) || '' : themeArg, themeMissing }
   }
 
   /** 파일 하나를 Slidev 로 띄운다 (open 에서 검사가 끝난 뒤). */
@@ -584,7 +626,7 @@ function activate(context) {
     if (building.has(key)) { vscode.window.showInformationMessage(`Build with Slidev: ${path.basename(file)} 를 아직 빌드하는 중입니다.`); return }
     const outFile = file.replace(/\.md$/i, '.html')
     // 같은 이름의 html 이 Slidev 로 만든 것이 아니면 덮어쓰기 전에 묻는다
-    if (fs.existsSync(outFile) && !fs.readFileSync(outFile, 'utf8').slice(0, 4000).includes('property="slidev:version"')) {
+    if (foreignHtml(outFile)) {
       const pick = await vscode.window.showWarningMessage(`${path.basename(outFile)} 가 이미 있습니다. Slidev 로 만든 파일이 아닌데 덮어쓸까요?`, { modal: true }, '덮어쓰기')
       if (pick !== '덮어쓰기') return
     }
@@ -610,12 +652,10 @@ function activate(context) {
 
   /** slidev export 는 Playwright(playwright-chromium)로 슬라이드를 찍는다. 프로젝트에 있으면 그것, 없으면 전역(npm -g)에서 찾고, 그것도 없으면
    *  터미널에서 직접 전역 설치하라고 알린다 (postinstall 이 Chromium 을 사용자 캐시에 받는다). Slidev 는 프로젝트 → 전역(resolve-global) 순으로 찾으므로 전역 하나로 모든 프로젝트에서 쓴다. */
-  const PW_PKG = 'playwright-chromium'
   const pwInstallCmd = `${NPM} install -g ${PW_PKG}`
-  const globalPlaywright = async () => { const g = await npmGlobalRoot(); const d = g && path.join(g, PW_PKG); return d && fs.existsSync(path.join(d, 'package.json')) ? d : null }
   let pwAsk = null   // 진행 중인 설치 안내 Promise (여러 파일을 내보내도 알림은 하나)
   const ensurePlaywright = async (root) => {
-    if (findLocalPackage(root, PW_PKG) || await globalPlaywright()) return true
+    if (await hasPlaywright(root)) return true
     if (pwAsk) return pwAsk
     pwAsk = (async () => {
       for (;;) {
@@ -627,20 +667,13 @@ function activate(context) {
   }
   /** PDF 비밀번호용 qpdf-wasm 을 도구 캐시에 준비하고 그 패키지 폴더를 돌려준다. 실패·취소하면 null (안내 표시).
    *  Slidev export 는 PDF 암호를 못 걸어서, 내보낸 PDF 를 qpdf 로 AES-256 암호화한다. 테마처럼 캐시에 한 번만 받아 모든 프로젝트에서 쓴다. */
-  const QPDF_PKG = '@neslinesli93/qpdf-wasm'
-  const qpdfPkgDir = () => { const p = path.join(toolsDir, 'node_modules', QPDF_PKG); return fs.existsSync(path.join(p, 'dist', 'qpdf.js')) ? p : null }
+  const qpdfPkgDir = () => qpdfDir(toolsDir)
   const ensureQpdf = async () => {
     const have = qpdfPkgDir()
     if (have) return have
     const manual = `cd "${toolsDir}" && npm install "${QPDF_PKG}"`
     try {
-      await withInstallProgress('PDF 비밀번호 도구 (qpdf)', manual, opts => {
-        fs.mkdirSync(toolsDir, { recursive: true })
-        const pkg = path.join(toolsDir, 'package.json')
-        if (!fs.existsSync(pkg)) fs.writeFileSync(pkg, JSON.stringify({ name: 'open-with-slidev-tools', private: true, description: 'Open with Slidev 익스텐션이 내려받은 도구 캐시' }, null, 2))
-        if (!fs.existsSync(path.join(toolsDir, '.npmrc'))) fs.writeFileSync(path.join(toolsDir, '.npmrc'), 'audit=false\nfund=false\nprogress=false\nfetch-retries=5\nfetch-timeout=600000\n')
-        return runNpm(toolsDir, `install --loglevel=http "${QPDF_PKG}"`, opts)
-      })
+      await withInstallProgress('PDF 비밀번호 도구 (qpdf)', manual, opts => installQpdf(toolsDir, opts))
     } catch (e) {
       if (e.message === 'cancelled') return null
       out.appendLine(`[Build with Slidev] 설치 실패: ${e.message}`)
@@ -672,13 +705,6 @@ function activate(context) {
     if (res !== true) drop()
     return res
   }
-  /** 내보내기 형식. out(md 경로) → 결과 경로. png 는 폴더(Slidev 가 비우고 다시 만든다), md 는 PNG 를 md 와 같은 폴더에 쓰므로 원본을 덮지 않게 하위 폴더로 보낸다. */
-  const EXPORTS = {
-    pdf: { name: 'PDF', out: f => f.replace(/\.md$/i, '.pdf') },
-    pptx: { name: 'PPTX', out: f => f.replace(/\.md$/i, '.pptx') },
-    png: { name: 'PNG', out: f => f.replace(/\.md$/i, '-png'), dir: true },
-    md: { name: 'Markdown', out: f => path.join(f.replace(/\.md$/i, '-md'), path.basename(f)) },
-  }
   /** slidev export 로 md 옆에 내보낸다. opts.password 가 있으면(PDF) 내보낸 PDF 를 그 비밀번호로 암호화한다. */
   const exportAs = async (uri, format, opts = {}) => {
     const fmt = EXPORTS[format]
@@ -689,7 +715,7 @@ function activate(context) {
     if (building.has(key)) { vscode.window.showInformationMessage(`Build with Slidev: ${path.basename(file)} 를 아직 ${fmt.name} 로 내보내는 중입니다.`); return }
     const outPath = fmt.out(file)
     // png 폴더는 Slidev 가 통째로 지우고 다시 만든다. PNG 말고 다른 것이 들어 있으면 먼저 묻는다
-    if (fmt.dir && fs.existsSync(outPath) && fs.readdirSync(outPath).some(n => !/\.png$/i.test(n))) {
+    if (fmt.dir && foreignPngDir(outPath)) {
       const pick = await vscode.window.showWarningMessage(`${path.basename(outPath)} 폴더를 비우고 다시 만듭니다. PNG 가 아닌 파일도 들어 있는데 계속할까요?`, { modal: true }, '계속')
       if (pick !== '계속') return
     }
@@ -700,7 +726,7 @@ function activate(context) {
       if (!(await ensurePlaywright(root))) return 'cancelled'
       const { themeArg } = await themeFor(file, root)
       if (format === 'md') fs.mkdirSync(path.dirname(outPath), { recursive: true })
-      const command = `node "${slidevBin(pkg)}" export "${path.relative(root, file)}" --format ${format} --output "${outPath}"${themeArg ? ` --theme "${themeArg}"` : ''}`
+      const command = exportCommand(pkg, root, file, format, outPath, themeArg)
       out.appendLine(`[Build with Slidev] ${file} → ${outPath}`)
       out.appendLine(`$ ${command}`)
       const result = await runWithProgress(`${tag(opts)}${path.basename(file)} → ${fmt.name} 내보내는 중`, command, root)
@@ -806,4 +832,4 @@ function activate(context) {
 
 function deactivate() { for (const s of sessions.values()) s.terminal.dispose(); sessions.clear() }
 
-module.exports = { activate, deactivate, findSlidevRoot, globToRegExp, matchesPatterns, frontmatterHasTheme, frontmatterTheme, isPathLike, themeCandidates, catalogEntry, findLocalPackage, resolveTheme, findFreePort, waitForServer, cacheInit, cachedThemePath, runNpm, npmInstall, slidevPkgOk, slidevBin, localSlidevPkg, npmGlobalRoot, slidevPkgFromPath, detectGlobalSlidev, GLOBAL_PKGS, CATALOG }
+module.exports = { activate, deactivate, findSlidevRoot, globToRegExp, matchesPatterns, frontmatterHasTheme, frontmatterTheme, isPathLike, themeCandidates, catalogEntry, findLocalPackage, resolveTheme, findFreePort, waitForServer, cacheInit, cachedThemePath, runNpm, npmInstall, slidevPkgOk, slidevBin, localSlidevPkg, npmGlobalRoot, slidevPkgFromPath, detectGlobalSlidev, GLOBAL_PKGS, CATALOG, themePlan, EXPORTS, exportCommand, foreignHtml, foreignPngDir, PW_PKG, hasPlaywright, QPDF_PKG, qpdfDir, installQpdf }
