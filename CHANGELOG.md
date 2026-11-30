@@ -4,7 +4,7 @@
 
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를, 버전은 [유의적 버전](https://semver.org/lang/ko/)을 따릅니다.
 
-## [미배포]
+## [0.12.0] - 2026-11-30
 
 ### 추가
 - **VS Code를 띄우지 않고 명령줄에서 빌드할 수 있습니다.** 확장 폴더의 `cli.js`를 Node.js로 실행합니다. `node cli.js build <md 파일…>`은 Build with Slidev 메뉴와 같은 파일을 md 옆에 만듭니다. `--format html` · `pdf` · `pptx` · `png` · `md` · `all`(기본값, HTML + PDF)로 형식을 고르고, `--password=<비밀번호>`를 붙이면 PDF를 그 비밀번호로 암호화합니다. 값 없이 `--password`만 쓰면 `openWithSlidev.pdfPassword`를 쓰고, 비어 있으면 오류로 끝납니다. 설정은 VS Code 사용자 `settings.json`과 md 위쪽의 가장 가까운 `.vscode/settings.json`에서 `openWithSlidev.*`를 읽고, `--set <이름>=<값>`으로 덮어씁니다. `--no-user-settings`는 설정 파일을 읽지 않습니다. Slidev로 만들지 않은 같은 이름의 `.html`이나 PNG가 아닌 파일이 든 `-png` 폴더는 덮어쓰지 않고 오류로 끝나며, `--force`를 붙이면 덮어씁니다. Slidev · 테마 캐시 · Playwright는 확장이 쓰는 것을 그대로 씁니다. 만든 파일의 경로를 표준 출력에 한 줄씩 찍고, 하나라도 실패하면 종료 코드 1로 끝납니다. 실패한 파일은 `❌ 파일 이름: 무엇이 실패했는지: 원인` 한 줄로 알립니다. 원인은 Slidev · npm이 낸 오류 줄에서 가져옵니다(예: `The theme "…" was not found`). Slidev나 Playwright가 없으면 설치 명령을 알립니다. `Ctrl+C`로 중단하면 돌던 Slidev를 함께 끝내고, 비밀번호를 걸기 전의 PDF는 지웁니다. 스크립트나 AI 에이전트가 VS Code 없이 빌드할 때 씁니다.
