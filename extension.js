@@ -832,4 +832,4 @@ function activate(context) {
 
 function deactivate() { for (const s of sessions.values()) s.terminal.dispose(); sessions.clear() }
 
-module.exports = { activate, deactivate, findSlidevRoot, globToRegExp, matchesPatterns, frontmatterHasTheme, frontmatterTheme, isPathLike, themeCandidates, catalogEntry, findLocalPackage, resolveTheme, findFreePort, waitForServer, cacheInit, cachedThemePath, runNpm, npmInstall, slidevPkgOk, slidevBin, localSlidevPkg, npmGlobalRoot, slidevPkgFromPath, detectGlobalSlidev, GLOBAL_PKGS, CATALOG, themePlan, EXPORTS, exportCommand, foreignHtml, foreignPngDir, PW_PKG, hasPlaywright, QPDF_PKG, qpdfDir, installQpdf }
+module.exports = { activate, deactivate, findSlidevRoot, globToRegExp, matchesPatterns, frontmatterHasTheme, frontmatterTheme, isPathLike, themeCandidates, catalogEntry, findLocalPackage, resolveTheme, findFreePort, waitForServer, cacheInit, cachedThemePath, runNpm, npmInstall, slidevPkgOk, slidevBin, localSlidevPkg, npmGlobalRoot, slidevPkgFromPath, detectGlobalSlidev, GLOBAL_PKGS, CATALOG, themePlan, EXPORTS, exportCommand, killTree, foreignHtml, foreignPngDir, PW_PKG, hasPlaywright, QPDF_PKG, qpdfDir, installQpdf }

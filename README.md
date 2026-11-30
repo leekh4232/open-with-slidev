@@ -157,6 +157,8 @@ node $cli build slides.md
 - 결과 파일의 이름과 위치는 Build with Slidev 메뉴와 같습니다. Slidev(프로젝트 → 전역), 내장 테마 캐시, Playwright도 확장이 쓰는 것을 그대로 씁니다. Slidev나 Playwright가 없으면 설치 명령을 알리고 끝납니다.
 - 설정은 VS Code 사용자 `settings.json` → md 위쪽의 가장 가까운 `.vscode/settings.json` → `--set` 순서로 읽고, 뒤의 것이 앞의 것을 덮어씁니다. 그 `.vscode` 폴더가 있는 곳을 작업 폴더로 봅니다.
 - 만든 파일의 경로를 표준 출력에 한 줄씩 찍고, 진행 로그는 표준 오류로 냅니다. 하나라도 실패하면 종료 코드 1, 명령을 잘못 쓰면 2로 끝납니다.
+- 실패한 파일은 `❌ 파일 이름: 무엇이 실패했는지: 원인` 한 줄로 알리고 다음 파일로 넘어갑니다. 원인은 Slidev · npm이 낸 오류 줄에서 가져오며, 전체 출력은 그 위에 그대로 남습니다. 예: `❌ slides.md: HTML 빌드에 실패했습니다: The theme "slidev-theme-xyz" was not found and cannot prompt for installation`
+- `Ctrl+C`로 중단하면 돌던 Slidev를 함께 끝내고 종료 코드 130으로 끝납니다. 비밀번호를 걸기 전의 PDF는 지워서, 암호화되지 않은 PDF가 남지 않습니다.
 
 ## 내장 테마
 
