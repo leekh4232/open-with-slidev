@@ -10,7 +10,7 @@
 
 🌐 **소개 페이지 · [open-with-slidev.hossam.kr](https://open-with-slidev.hossam.kr/)**
 
-마크다운 파일을 우클릭하고 **Open with Slidev** 를 누르면 그 파일이 [Slidev](https://sli.dev) 슬라이드로 열립니다. 터미널을 열고, 프로젝트 폴더로 이동하고, 명령을 입력하는 과정이 메뉴 하나로 줄어듭니다. **Build with Slidev** 하위 메뉴에서는 슬라이드를 HTML 파일 하나, PDF, PPTX, PNG, Markdown으로 내보냅니다.
+마크다운 파일을 우클릭하고 **Open with Slidev** 를 누르면 그 파일이 [Slidev](https://sli.dev) 슬라이드로 열립니다. 터미널을 열고, 프로젝트 폴더로 이동하고, 명령을 입력하는 과정이 메뉴 하나로 줄어듭니다. **Build with Slidev** 하위 메뉴에서는 슬라이드를 HTML 파일 하나, PDF, PPTX, PNG, Markdown으로 내보냅니다. 같은 빌드를 VS Code 없이 터미널에서 실행하는 명령줄(`cli.js`)도 들어 있습니다.
 
 ## 할 수 있는 것
 
@@ -232,6 +232,8 @@ sidebar: true      # 생략하면 켬
 
 **Build with Slidev**는 1 ~ 3, 5번까지 같고, 그 뒤 확장에 든 빌더(`node build.js …`)를 루트에서 실행합니다. 빌더는 3번에서 정한 Slidev로 해시 라우팅(`#/2`)과 코드 분할 없이 빌드하면서 이미지 등 자원을 모두 data URI로 넣고, JS와 CSS를 `index.html` 안으로 옮긴 뒤 md 옆 `<이름>.html`로 복사합니다. 그 Slidev의 `@slidev/cli` 패키지 폴더는 환경 변수 `SLIDEV_CLI_PATH`로 넘기므로, 테마가 Slidev에 든 패키지(예: 코드 문법 파일)를 찾을 때 이 경로를 쓸 수 있습니다. PDF · PPTX · PNG · Markdown은 3번 뒤 `playwright-chromium`을 준비하고(프로젝트 → 전역 순으로 찾고, 없으면 직접 설치하라고 안내), 5번으로 정한 테마를 `--theme`로 넘겨 루트에서 `node <slidev.mjs> export …`를 실행합니다.
 
+**명령줄**(`node cli.js build …`)은 같은 순서를 VS Code 없이 밟습니다. 1번의 `filePatterns` 검사와 저장은 하지 않고, 워크스페이스 폴더 대신 md 위쪽의 가장 가까운 `.vscode/settings.json`이 있는 폴더를 씁니다. 설정은 `settings.json` 파일에서 직접 읽으며, 찾은 Slidev 경로를 설정에 기록하지 않습니다. Slidev나 Playwright가 없으면 설치 명령을 표준 오류에 찍고 끝납니다. 테마 캐시와 qpdf는 확장과 같은 폴더를 쓰고, 빌더(`build.js`) · `slidev export` · 암호화(`encrypt.js`)도 확장과 같은 것을 실행합니다.
+
 ## 설치
 
 Marketplace에서 "Open with Slidev"를 검색해 설치하거나, [Releases](https://github.com/leekh4232/open-with-slidev/releases)에서 `.vsix`를 받아 설치합니다.
@@ -244,7 +246,7 @@ code --install-extension open-with-slidev-<버전>.vsix
 
 ## 개발
 
-빌드 도구 없이 순수 JavaScript로 되어 있습니다. 파일은 `package.json`(메뉴·설정 정의), `extension.js`(동작), `build.js`(HTML 한 파일 빌더, 다른 형식은 `slidev export`를 그대로 씁니다), `themes.json`(내장 테마 목록), `docs/`(소개 페이지, GitHub Pages로 게시)입니다. `hossam` 테마는 별도 저장소 [slidev-themes](https://github.com/leekh4232/slidev-themes)에 있습니다.
+빌드 도구 없이 순수 JavaScript로 되어 있습니다. 파일은 `package.json`(메뉴·설정 정의), `extension.js`(동작), `build.js`(HTML 한 파일 빌더, 다른 형식은 `slidev export`를 그대로 씁니다), `cli.js`(명령줄 빌드, `extension.js`의 함수를 불러 씁니다), `themes.json`(내장 테마 목록), `docs/`(소개 페이지, GitHub Pages로 게시)입니다. `hossam` 테마는 별도 저장소 [slidev-themes](https://github.com/leekh4232/slidev-themes)에 있습니다.
 
 ```bash
 npm install                                   # 패키징 도구(@vscode/vsce) 설치
