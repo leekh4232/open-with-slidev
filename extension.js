@@ -12,6 +12,8 @@ const path = require('path')
 const fs = require('fs')
 const net = require('net')
 const http = require('http')
+const os = require('os')
+const crypto = require('crypto')
 const { exec, spawn } = require('child_process')
 
 // 내장 테마 카탈로그 (themes.json): 공식 갤러리 + 추천. 이름만으로 쓸 수 있고, 처음 쓸 때 캐시 폴더에 npm 으로 내려받는다.
@@ -288,6 +290,37 @@ function waitForServer(url, timeoutMs = 300000, isCancelled = () => false) {
   })
 }
 
+// ---------- 태블릿 발표 (Slidev --remote) ----------
+// Slidev 개발 서버는 접속한 모든 화면의 쪽 번호를 서버로 공유한다. --remote <비밀번호> 로 띄우면 같은 네트워크의 기기가 접속할 수 있고,
+// /presenter 는 비밀번호를 아는 사람만 연다. 다른 기기(localhost 가 아닌 주소)의 일반 화면은 쪽을 받기만 하고 보내지 않으므로
+// 청중이 자기 태블릿에서 넘겨도 발표자·다른 청중의 화면은 움직이지 않는다.
+
+/** 같은 네트워크의 다른 기기가 이 컴퓨터에 접속할 IPv4 주소 목록. 사설망 주소(192.168 · 10 · 172.16~31)를 앞에 둔다. */
+function lanAddresses(ifaces = os.networkInterfaces()) {
+  const all = []
+  for (const list of Object.values(ifaces)) for (const d of list || []) {
+    if (String(d.family).endsWith('4') && !d.internal && !d.address.startsWith('169.254.')) all.push(d.address)
+  }
+  const isPrivate = a => /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(a)
+  return [...all.filter(isPrivate), ...all.filter(a => !isPrivate(a))]
+}
+/** 청중 주소(슬라이드)와 발표자 주소(/presenter, 비밀번호 포함) */
+function presentUrls(host, port, password) {
+  const base = `http://${host}:${port}/`
+  return { audience: base, presenter: `${base}presenter/?password=${encodeURIComponent(password)}` }
+}
+/** 발표자 비밀번호로 쓸 수 있는 글자인가 (명령줄에 따옴표 없이 넘기므로 영문·숫자·-·_ 만) */
+function validPassword(pw) { return /^[A-Za-z0-9_-]{1,64}$/.test(pw) }
+/** 매번 새로 만드는 발표자 비밀번호 (영문 소문자·숫자 6자) */
+function randomPassword() { return Array.from(crypto.randomBytes(6), b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('') }
+/** text 의 QR 코드 SVG. Slidev 가 함께 설치하는 uqr 를 그 패키지 폴더 기준으로 찾아 쓴다. 못 찾으면 '' */
+function qrSvg(text, pkgDirs) {
+  for (const dir of pkgDirs.filter(Boolean)) {
+    try { return require(require.resolve('uqr', { paths: [dir] })).renderSVG(text, { border: 2 }) } catch { /* 다음 후보 */ }
+  }
+  return ''
+}
+
 // ---------- 익스텐션 ----------
 const sessions = new Map()   // 파일 경로 → { terminal, port, url }
 let launchSeq = 0            // 마지막 실행 명령의 번호. 마지막 명령이 이긴다: 그 사이 다른 파일이 열렸으면 준비 중이던 실행은 서버를 띄우지 않는다
@@ -474,19 +507,71 @@ function activate(context) {
     return { file, root, customCommand }
   }
 
-  const open = async (uri) => {
+  /** present: 태블릿 발표로 띄울 때 true (--remote 로 띄우고 접속 주소·QR 패널을 연다) */
+  const open = async (uri, present = false) => {
     const t = await prepare(uri)
     if (!t) return
     const { file, root, customCommand } = t
-    const previewIn = cfg().get('previewIn', 'browser')
+    const previewIn = present ? 'none' : cfg().get('previewIn', 'browser')
     // 같은 파일을 아직 시작하는 중이면(Slidev 내려받기, 서버 대기) 새로 띄우지 않고 터미널만 보여 준다 — 다시 클릭할 때마다 처음부터 시작하거나 둘이 겹치지 않게.
     if (starting.has(file)) {
       sessions.get(file)?.terminal.show(previewIn === 'vscode')
       vscode.window.showInformationMessage(`Open with Slidev: ${path.basename(file)} 를 아직 시작하는 중입니다. 기다리거나 알림에서 취소하세요.`)
       return
     }
+    let remote = null
+    if (present) {
+      remote = (cfg().get('presenterPassword') || '').trim() || randomPassword()
+      if (!validPassword(remote)) {
+        vscode.window.showErrorMessage('Open with Slidev: openWithSlidev.presenterPassword 에는 영문·숫자·-·_ 만 쓸 수 있습니다 (64자 이하).')
+        return
+      }
+    }
     starting.add(file)
-    try { await launch(file, root, previewIn, customCommand) } finally { starting.delete(file) }
+    try { await launch(file, root, previewIn, customCommand, remote) } finally { starting.delete(file) }
+  }
+
+  /** 태블릿 발표 접속 안내 패널: 청중 주소와 발표자 주소를 QR 코드와 함께 보여 준다. 다시 부르면 같은 패널을 새 내용으로 바꾼다. */
+  let presentPanel = null
+  const showPresentPanel = (file, port, password, pkgDirs) => {
+    const hosts = lanAddresses()
+    if (!hosts.length) {
+      vscode.window.showWarningMessage('Open with Slidev: 이 컴퓨터의 네트워크 주소를 찾지 못했습니다. Wi-Fi 에 연결돼 있는지 확인하세요.')
+      return
+    }
+    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+    const card = (title, desc, url, extra = '') => `<section><h2>${title}</h2><p>${desc}</p><div class="qr">${qrSvg(url, pkgDirs)}</div><a href="${esc(url)}">${esc(url)}</a>${extra}</section>`
+    const { audience, presenter } = presentUrls(hosts[0], port, password)
+    const others = hosts.slice(1).map(h => `<code>${esc(presentUrls(h, port, password).audience)}</code>`).join(' ')
+    const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:">
+<style>
+body{font-family:var(--vscode-font-family);color:var(--vscode-foreground);background:var(--vscode-editor-background);padding:16px 24px;line-height:1.5}
+h1{font-size:1.3em;margin:0 0 4px} .sub{opacity:.75;margin:0 0 20px}
+.cards{display:flex;flex-wrap:wrap;gap:20px}
+section{flex:1 1 280px;max-width:380px;border:1px solid var(--vscode-panel-border);border-radius:10px;padding:16px}
+h2{font-size:1.1em;margin:0 0 4px} section p{margin:0 0 12px;opacity:.85}
+.qr{background:#fff;border-radius:8px;padding:8px;width:220px;height:220px} .qr svg{width:100%;height:100%}
+a{display:block;margin-top:10px;word-break:break-all;color:var(--vscode-textLink-foreground)}
+.pw{margin-top:8px} .pw b{font-family:var(--vscode-editor-font-family);font-size:1.2em;letter-spacing:.1em}
+ul{padding-left:20px;opacity:.85} code{font-family:var(--vscode-editor-font-family)}
+</style></head><body>
+<h1>태블릿 발표 · ${esc(path.basename(file))}</h1>
+<p class="sub">발표자가 쪽을 넘기면 청중 화면도 같은 쪽으로 넘어갑니다.</p>
+<div class="cards">
+${card('청중용', '청중 태블릿의 카메라로 찍어 접속합니다.', audience)}
+${card('발표자용', '발표자 태블릿으로 찍어 발표자 화면(노트·다음 쪽·타이머)을 엽니다. 청중에게 보여 주지 마세요.', presenter, `<div class="pw">비밀번호 <b>${esc(password)}</b></div>`)}
+</div>
+<ul>
+<li>태블릿과 이 컴퓨터가 같은 Wi-Fi 에 있어야 합니다. 처음 실행할 때 운영체제가 node 의 들어오는 연결을 허용할지 물으면 허용하세요.</li>
+<li>청중 화면은 쪽을 받기만 합니다. 청중이 자기 화면을 넘겨도 다른 사람 화면은 움직이지 않습니다.</li>
+${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}</li>` : ''}
+<li>발표를 끝내려면 Slidev 터미널을 닫으세요.</li>
+</ul></body></html>`
+    if (presentPanel) { presentPanel.webview.html = html; presentPanel.reveal(vscode.ViewColumn.Beside); return }
+    presentPanel = vscode.window.createWebviewPanel('openWithSlidev.present', `태블릿 발표: ${path.basename(file)}`, vscode.ViewColumn.Beside, { enableScripts: false })
+    presentPanel.onDidDispose(() => { presentPanel = null })
+    presentPanel.webview.html = html
   }
 
   /** 테마: ① 프런트매터에 이름이 있고 프로젝트에 그 패키지가 없는데 내장 목록에 있으면 캐시에서 ② 프런트매터에 없으면 defaultThemePath > defaultTheme(내장).
@@ -498,7 +583,7 @@ function activate(context) {
   }
 
   /** 파일 하나를 Slidev 로 띄운다 (open 에서 검사가 끝난 뒤). */
-  const launch = async (file, root, previewIn, customCommand) => {
+  const launch = async (file, root, previewIn, customCommand, remote = null) => {
     const c = cfg()
     const seq = ++launchSeq
     const existing = sessions.get(file)
@@ -506,8 +591,10 @@ function activate(context) {
       // 서버가 실제로 응답하는지 먼저 확인한다. 응답하면(살아 있음) 그 터미널·탭을 보여 주고,
       // 죽어 있으면(이전 실행이 실패해 셸만 남은 경우) 그 터미널을 닫고 아래에서 새로 띄운다 — 재실행이 막히지 않게.
       const alive = (await waitForServer(existing.url, 1500)) === true
-      if (alive && c.get('onRerun', 'focus') !== 'restart') {
+      // 태블릿 발표와 일반 열기는 서버 옵션(--remote)이 달라 이어 쓰지 않고 다시 띄운다
+      if (alive && c.get('onRerun', 'focus') !== 'restart' && Boolean(existing.remote) === Boolean(remote)) {
         existing.terminal.show(previewIn === 'vscode')
+        if (remote) return showPresentPanel(file, existing.port, existing.remote, existing.pkgDirs)
         if (previewIn === 'vscode') await vscode.commands.executeCommand('simpleBrowser.show', existing.url, { viewColumn: vscode.ViewColumn.Beside, preserveFocus: false })
         else vscode.env.openExternal(vscode.Uri.parse(existing.url))   // 브라우저 탭을 닫았어도 다시 볼 수 있게
         return
@@ -515,18 +602,21 @@ function activate(context) {
       existing.terminal.dispose(); sessions.delete(file)
     }
     // 한 번에 하나만: 다른 파일의 서버가 돌고 있으면 그 터미널을 닫아 Slidev 를 끝내고 새 파일로 띄운다. 같은 포트를 이어받도록 포트가 비기를 잠깐(최대 3초) 기다린다.
+    // 같은 파일을 다시 띄우는 경우(restart, 일반 열기 ↔ 태블릿 발표)도 같은 포트를 이어받게 함께 기다린다.
     const others = [...sessions].filter(([k]) => k !== file)
     for (const [k, s] of others) { s.terminal.dispose(); sessions.delete(k) }
+    if (existing && !sessions.has(file)) others.push([file, existing])
     for (const [, s] of others) for (let i = 0; i < 10 && !(await portFree(s.port, '127.0.0.1') && await portFree(s.port, '::1')); i++) await new Promise(r => setTimeout(r, 300))
 
     // 쓸 Slidev: 로컬 → 전역(없으면 직접 설치하라고 안내). command 를 직접 바꾼 사용자는 ${slidev} 를 썼을 때만 찾는다.
     const template = customCommand ? c.get('command').trim() : DEFAULT_COMMAND
-    let bin = ''
+    let bin = '', pkg = null
     if (!customCommand || template.includes('${slidev}')) {
-      const pkg = await ensureSlidev(root)
+      pkg = await ensureSlidev(root)
       if (!pkg) return
       bin = slidevBin(pkg)
     }
+    const pkgDirs = [pkg, localSlidevPkg(root), (c.get('slidevPath') || '').trim()]   // QR 코드용 uqr 를 찾을 곳
     const startPort = Number(c.get('port', 3030)) || 3030
     const { port, busy } = await findFreePort(startPort, 3)        // 사용 중이면 +1, 최대 3회
     if (!port) {
@@ -538,6 +628,7 @@ function activate(context) {
     const command = template.replace(/\$\{file\}/g, rel).replace(/\$\{root\}/g, root).replace(/\$\{slidev\}/g, bin)
     const flags = [`--port ${port}`]
     if (previewIn === 'browser') flags.push('--open')
+    if (remote) flags.push(`--remote ${remote}`)   // 같은 네트워크에서 접속 허용 + /presenter 비밀번호
     const { fm, themeArg, themeMissing } = await themeFor(file, root)
     if (themeArg) flags.push(`--theme "${themeArg}"`)
     // 터미널 배너에 보여 줄 테마 설명
@@ -557,12 +648,14 @@ function activate(context) {
 
     if (seq !== launchSeq) return   // 준비하는 사이(설치·테마 내려받기) 다른 파일을 열었다: 그쪽이 띄운다
     const terminal = vscode.window.createTerminal({ name: `Slidev: ${path.basename(file)}`, cwd: root })
-    sessions.set(file, { terminal, port, url })
+    sessions.set(file, { terminal, port, url, remote, pkgDirs })
     terminal.show(previewIn === 'vscode')
     // 터미널에는 실행기(launch.js) 한 줄만 보낸다. 실행기가 색이 입혀진 영어 배너(파일·루트·포트·테마·명령)를 찍고 같은 터미널에서 Slidev 명령을 돌린다.
     // 인자는 base64url JSON 이라 셸(bash·zsh·PowerShell·cmd)마다 다른 따옴표 규칙을 타지 않는다. 서버가 뜬 뒤에는 아무것도 보내지 않는다 (Slidev 가 키 입력을 단축키로 받는다).
     const full = `${command} ${flags.join(' ')}`
-    const info = { file: rel, root, port, busy, url, theme: themeLabel, preview: previewIn === 'browser' ? 'browser (--open)' : 'VS Code Simple Browser', command: full }
+    const info = { file: rel, root, port, busy, url, theme: themeLabel, preview: remote ? 'tablets (--remote)' : previewIn === 'browser' ? 'browser (--open)' : 'VS Code Simple Browser', command: full }
+    const host = remote && lanAddresses()[0]
+    if (host) info.present = presentUrls(host, port, remote)
     const token = Buffer.from(JSON.stringify(info), 'utf8').toString('base64url')
     // 서버가 뜨기 전에 명령이 끝나면(테마 설치 실패, 문법 오류 …) 5분을 기다리지 않고 바로 알린다. 실행기는 Slidev 의 종료 코드를 그대로 돌려준다.
     // 셸 통합이 켜진 터미널에서만 감지되고(VS Code 1.93+), 아니면 아래 대기 시간 초과로 넘어간다.
@@ -591,6 +684,7 @@ function activate(context) {
     }
     if (up === 'cancelled') { terminal.dispose(); if (sessions.get(file)?.terminal === terminal) sessions.delete(file); return }
     if (!up) { vscode.window.showWarningMessage(`Open with Slidev: ${url} 이 5분 안에 응답하지 않습니다. 터미널 출력을 확인하세요.`); return }
+    if (remote) return showPresentPanel(file, port, remote, pkgDirs)
     if (previewIn === 'vscode') await vscode.commands.executeCommand('simpleBrowser.show', url, { viewColumn: vscode.ViewColumn.Beside, preserveFocus: false })
     if (c.get('openPresenter', false)) vscode.env.openExternal(vscode.Uri.parse(url + 'presenter/'))
   }
@@ -814,7 +908,8 @@ function activate(context) {
       return forEachSelected(run)(uris[0], uris)
     },
   }))
-  context.subscriptions.push(vscode.commands.registerCommand('openWithSlidev.open', open))
+  context.subscriptions.push(vscode.commands.registerCommand('openWithSlidev.open', uri => open(uri)))
+  context.subscriptions.push(vscode.commands.registerCommand('openWithSlidev.present', uri => open(uri, true)))
   context.subscriptions.push(vscode.commands.registerCommand('openWithSlidev.build', forEachSelected(buildHtml)))
   for (const format of Object.keys(EXPORTS)) context.subscriptions.push(vscode.commands.registerCommand(`openWithSlidev.export.${format}`, forEachSelected((uri, opts) => exportAs(uri, format, opts))))
   context.subscriptions.push(vscode.commands.registerCommand('openWithSlidev.buildAll', forEachSelected(buildBoth)))
@@ -832,4 +927,4 @@ function activate(context) {
 
 function deactivate() { for (const s of sessions.values()) s.terminal.dispose(); sessions.clear() }
 
-module.exports = { activate, deactivate, findSlidevRoot, globToRegExp, matchesPatterns, frontmatterHasTheme, frontmatterTheme, isPathLike, themeCandidates, catalogEntry, findLocalPackage, resolveTheme, findFreePort, waitForServer, cacheInit, cachedThemePath, runNpm, npmInstall, slidevPkgOk, slidevBin, localSlidevPkg, npmGlobalRoot, slidevPkgFromPath, detectGlobalSlidev, GLOBAL_PKGS, CATALOG, themePlan, EXPORTS, exportCommand, killTree, foreignHtml, foreignPngDir, PW_PKG, hasPlaywright, QPDF_PKG, qpdfDir, installQpdf }
+module.exports = { activate, deactivate, lanAddresses, presentUrls, validPassword, randomPassword, qrSvg, findSlidevRoot, globToRegExp, matchesPatterns, frontmatterHasTheme, frontmatterTheme, isPathLike, themeCandidates, catalogEntry, findLocalPackage, resolveTheme, findFreePort, waitForServer, cacheInit, cachedThemePath, runNpm, npmInstall, slidevPkgOk, slidevBin, localSlidevPkg, npmGlobalRoot, slidevPkgFromPath, detectGlobalSlidev, GLOBAL_PKGS, CATALOG, themePlan, EXPORTS, exportCommand, killTree, foreignHtml, foreignPngDir, PW_PKG, hasPlaywright, QPDF_PKG, qpdfDir, installQpdf }

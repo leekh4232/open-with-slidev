@@ -10,7 +10,7 @@ const color = process.stdout.isTTY && !process.env.NO_COLOR
 const c = (code, s) => color ? `\x1b[${code}m${s}\x1b[0m` : s
 const dim = s => c('2', s), bold = s => c('1', s), cyan = s => c('36', s), green = s => c('32', s), yellow = s => c('33', s), red = s => c('31', s), magenta = s => c('35', s)
 const rule = dim('─'.repeat(48))
-const row = (k, v) => console.log(`  ${dim(k.padEnd(8))} ${v}`)
+const row = (k, v) => console.log(`  ${dim(k.padEnd(9))} ${v}`)
 
 console.log()
 console.log(`  ${magenta('◆')} ${bold('Open with Slidev')}`)
@@ -20,6 +20,10 @@ row('Root', info.root)
 row('Port', `${green(String(info.port))}${info.busy && info.busy.length ? dim(`   (${info.busy.join(', ')} in use)`) : ''}`)
 row('Theme', info.theme)
 row('Preview', info.preview)
+if (info.present) {
+  row('Audience', cyan(info.present.audience))
+  row('Presenter', cyan(info.present.presenter))
+}
 console.log(`  ${rule}`)
 console.log(`  ${dim('$')} ${info.command}`)
 console.log(`  ${dim(`Waiting for ${info.url} — the preview opens when the server answers.`)}`)
