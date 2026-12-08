@@ -4,7 +4,7 @@
 
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를, 버전은 [유의적 버전](https://semver.org/lang/ko/)을 따릅니다.
 
-## [미배포]
+## [0.13.1] - 2026-12-09
 
 ### 수정
 - **경로에 대괄호(`[ ]`)가 있어도 컴포넌트가 제대로 나옵니다.** `[01] 강의/slides.md`처럼 폴더나 파일 이름에 대괄호가 있으면 Build with Slidev로 만든 HTML · PDF · PPTX · PNG와 미리보기에서 프로젝트와 테마의 컴포넌트(`<Callout>` 등)가 그려지지 않고 빠졌습니다. Slidev가 컴포넌트를 찾을 때 대괄호를 문자 그대로 읽지 않는 것이 원인이며, 덱이나 테마 경로에 대괄호가 있을 때 확장이 이를 바로잡아 실행합니다. 명령줄(`node cli.js build …`)에도 적용됩니다. Node.js 20.6 이상에서 동작합니다.
