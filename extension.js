@@ -230,9 +230,10 @@ const EXPORTS = {
   png: { name: 'PNG', out: f => f.replace(/\.md$/i, '-png'), dir: true },
   md: { name: 'Markdown', out: f => path.join(f.replace(/\.md$/i, '-md'), path.basename(f)) },
 }
-/** root 에서 돌릴 `slidev export` 명령. */
+/** root 에서 돌릴 `slidev export` 명령. 덱이나 테마 경로에 대괄호가 있으면 glob-fix.js 를 먼저 읽혀 컴포넌트를 찾게 한다. */
 function exportCommand(pkg, root, file, format, outPath, themeArg) {
-  return `node "${slidevBin(pkg)}" export "${path.relative(root, file)}" --format ${format} --output "${outPath}"${themeArg ? ` --theme "${themeArg}"` : ''}`
+  const fix = /[[\]]/.test(file + (themeArg || '')) ? `-r "${path.join(__dirname, 'glob-fix.js')}" ` : ''
+  return `node ${fix}"${slidevBin(pkg)}" export "${path.relative(root, file)}" --format ${format} --output "${outPath}"${themeArg ? ` --theme "${themeArg}"` : ''}`
 }
 /** 같은 이름의 html 이 이미 있고 Slidev 로 만든 것이 아닌가 (덮어쓰기 전에 확인할 대상). */
 function foreignHtml(outFile) {

@@ -4,6 +4,7 @@
 // with stdio inherited, so Slidev's own output, colors and keyboard shortcuts work as usual.
 // Exits with Slidev's exit code so the extension can tell when the server died before it answered.
 const { spawn } = require('child_process')
+const path = require('path')
 
 const info = JSON.parse(Buffer.from(process.argv[2] || '', 'base64url').toString('utf8'))
 const color = process.stdout.isTTY && !process.env.NO_COLOR
@@ -30,7 +31,12 @@ console.log(`  ${dim(`Waiting for ${info.url} — the preview opens when the ser
 console.log()
 
 process.on('SIGINT', () => { /* Ctrl+C reaches Slidev too; exit with its code below */ })
-const child = spawn(info.command, { cwd: info.root, shell: true, stdio: 'inherit' })
+// When the deck or theme path has brackets ("[01] course"), preload glob-fix.js into Slidev so components are found
+// (through NODE_OPTIONS, so it also reaches a command the user wrote). NODE_OPTIONS takes a quoted path where a
+// backslash escapes, so use forward slashes on Windows too.
+const env = { ...process.env }
+if (/[[\]]/.test(info.root + info.file + info.command)) env.NODE_OPTIONS = `${env.NODE_OPTIONS || ''} --require "${path.join(__dirname, 'glob-fix.js').replace(/\\/g, '/')}"`.trim()
+const child = spawn(info.command, { cwd: info.root, shell: true, stdio: 'inherit', env })
 child.on('error', e => { console.error(`\n  ${red('✖')} Could not start Slidev: ${e.message}`); process.exit(1) })
 child.on('exit', (code, signal) => {
   if (code !== 0) console.log(`\n  ${yellow('■')} Slidev exited ${signal ? `on ${signal}` : `with code ${code}`}.`)

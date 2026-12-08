@@ -9,6 +9,8 @@ const os = require('os')
 const { pathToFileURL } = require('url')
 
 const info = JSON.parse(Buffer.from(process.argv[2] || '', 'base64url').toString('utf8'))
+// Before Slidev is imported: without this, components are not found when the path has brackets ("[01] course").
+if (/[[\]]/.test(info.entry + (info.theme || ''))) require('./glob-fix.js')
 // Themes that load grammar files from Slidev's dependencies (hossam's setup/shiki.ts) cannot resolve them from this
 // script's folder (the extension ships without node_modules), so tell them where the @slidev/cli package is.
 if (info.slidevPath) process.env.SLIDEV_CLI_PATH = info.slidevPath
