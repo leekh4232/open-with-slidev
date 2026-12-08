@@ -66,6 +66,20 @@ const singleFile = {
   },
 }
 
+/** Vite plugin: Slidev loads each root's styles, setup files and global layers through import.meta.glob proxy files, written
+ *  with the path relative to the deck. A theme outside the deck folder under a bracket folder ("../[01] themes/x") puts the
+ *  brackets into those globs, the build reads them as a character class, and the theme's styles and layers are left out.
+ *  Escape the brackets in the proxy's glob strings. (The dev server and `slidev export` match them literally already.) */
+const escapeGlobs = {
+  name: 'open-with-slidev:escape-globs',
+  enforce: 'pre',
+  transform(code, id) {
+    if (!id.includes('/.slidev/virtual/import-glob.')) return null
+    const out = code.replace(/"(?:[^"\\]|\\.)*"/g, s => s.replace(/[[\]]/g, '\\\\$&'))
+    return out === code ? null : { code: out, map: null }
+  },
+}
+
 ;(async () => {
   // build() is not exported from @slidev/cli, so load its chunk file straight from the package's dist folder.
   if (!info.slidevPath) throw new Error('slidevPath missing: the extension must pass the @slidev/cli package folder')
@@ -84,7 +98,7 @@ const singleFile = {
     await build(options, {
       base: './',
       logLevel: 'warn',
-      plugins: [singleFile],
+      plugins: [escapeGlobs, singleFile],
       build: { outDir: tmp, emptyOutDir: true, assetsInlineLimit: () => true, cssCodeSplit: false },
     }, {})
     fs.copyFileSync(path.join(tmp, 'index.html'), info.out)

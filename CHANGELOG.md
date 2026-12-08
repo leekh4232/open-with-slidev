@@ -4,6 +4,11 @@
 
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를, 버전은 [유의적 버전](https://semver.org/lang/ko/)을 따릅니다.
 
+## [미배포]
+
+### 수정
+- **덱 폴더 밖의 테마가 대괄호(`[ ]`)가 든 폴더에 있어도 HTML에 테마가 제대로 들어갑니다.** 프런트매터에 `theme: ../[01] 테마/hossam`처럼 덱 폴더 밖의 테마를 대괄호가 든 경로로 적으면, Build with Slidev로 만든 HTML 한 파일에서 테마의 스타일(`styles/`)과 전역 레이어(`global-top.vue` 등) · `setup/` 파일이 빠졌습니다. 미리보기와 PDF 등 다른 형식은 영향이 없었습니다. 명령줄(`node cli.js build …`)에도 적용됩니다.
+
 ## [0.13.1] - 2026-12-09
 
 ### 수정
