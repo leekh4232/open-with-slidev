@@ -1,4 +1,4 @@
-# slidev-deck 작업 지침
+# Open with Slidev for Claude 작업 지침
 
 Claude Code 플러그인 저장소. 마크다운 덱을 Slidev로 띄우고 내보냄. 빌드 도구와 npm 의존성 없이 순수 Node로 동작함
 
@@ -14,7 +14,7 @@ Claude Code 플러그인 저장소. 마크다운 덱을 Slidev로 띄우고 내�
 | `server/decks.js` | 폴더에서 덱 찾기 |
 | `hooks/register.tsx` | `/slidev-panel` 패널. MCP 서버의 도구를 바로 부름 |
 | `types/index.d.ts` | 패널이 기억하는 값의 타입 |
-| `skills/slidev/SKILL.md` | `/slidev-deck:slidev` 명령 |
+| `skills/slidev/SKILL.md` | `/open-with-slidev-for-claude:slidev` 명령 |
 | `docs/` | GitHub Pages 소개 페이지 |
 
 ## open-with-slidev와의 관계
@@ -51,4 +51,4 @@ Claude Code 플러그인 저장소. 마크다운 덱을 Slidev로 띄우고 내�
 - 소개 페이지의 비교 수치는 직접 실행해 확인한 값만 씀. 토큰 절약률만 예외이며, Claude Code의 추정치이고 측정값이 아니라는 안내를 숫자와 같은 구간에 둠
 - 소개 페이지의 슬라이드 그림은 이 플러그인으로 뽑은 실제 결과만 씀
 - MCP 설정은 `plugin.json`에 둠. 루트에 `.mcp.json`을 두면 이 폴더에서 작업할 때 프로젝트 설정으로도 읽힘
-- 플러그인 이름에 `claude`를 넣지 않음. 공식 제품으로 읽힌다는 검사 경고가 나옴
+- 표시 이름은 `Open with Slidev for Claude`, 플러그인 · 저장소 이름은 `open-with-slidev-for-claude`임. 이름에 `claude`가 있어 공식 제품으로 읽힌다는 검사 경고가 나오며, 알고 정한 이름이므로 그대로 둠. 공식 제품이 아니라는 안내를 README와 소개 페이지에서 빼지 않음

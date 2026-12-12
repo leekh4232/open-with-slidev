@@ -6,7 +6,7 @@ const os = require('os')
 const path = require('path')
 const { spawn } = require('child_process')
 
-const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'slidev-deck-test-')))
+const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'open-with-slidev-for-claude-test-')))
 const data = process.env.TEST_DATA || path.join(tmp, 'data')   // TEST_DATA: 테마를 다시 받지 않게 할 때
 const deck = (name, text) => { const f = path.join(tmp, name); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, text); return f.normalize('NFC') }
 const a = deck('a.md', '---\ntitle: 덱 a\n---\n\n# 제목 a\n\n---\n\n# 둘째 쪽\n')

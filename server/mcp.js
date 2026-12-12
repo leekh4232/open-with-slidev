@@ -71,7 +71,7 @@ async function call(name, args) {
 }
 
 async function handle({ method, params = {} }) {
-  if (method === 'initialize') return { protocolVersion: params.protocolVersion || '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'slidev-deck', version }, instructions: INSTRUCTIONS }
+  if (method === 'initialize') return { protocolVersion: params.protocolVersion || '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'open-with-slidev-for-claude', version }, instructions: INSTRUCTIONS }
   if (method === 'ping') return {}
   if (method === 'tools/list') return { tools: TOOLS }
   if (method !== 'tools/call') throw Object.assign(new Error(`Unknown method: ${method}`), { code: -32601 })

@@ -17,7 +17,7 @@ if (info.slidevPath) process.env.SLIDEV_CLI_PATH = info.slidevPath
 
 /** Vite plugin: one JS chunk and one CSS file, inlined into index.html. */
 const singleFile = {
-  name: 'slidev-deck:single-file',
+  name: 'open-with-slidev-for-claude:single-file',
   enforce: 'post',
   // Slidev splits chunks with manualChunks; turn splitting off so dynamic imports land in the one chunk.
   outputOptions(o) {
@@ -71,7 +71,7 @@ const singleFile = {
  *  brackets into those globs, the build reads them as a character class, and the theme's styles and layers are left out.
  *  Escape the brackets in the proxy's glob strings. (The dev server and `slidev export` match them literally already.) */
 const escapeGlobs = {
-  name: 'slidev-deck:escape-globs',
+  name: 'open-with-slidev-for-claude:escape-globs',
   enforce: 'pre',
   transform(code, id) {
     if (!id.includes('/.slidev/virtual/import-glob.')) return null

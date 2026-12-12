@@ -1,4 +1,4 @@
-# slidev-deck
+# Open with Slidev for Claude
 
 Claude Code에서 마크다운 파일을 [Slidev](https://sli.dev) 슬라이드로 띄우고 HTML · PDF · PPTX · PNG로 내보내는 플러그인입니다. 데스크톱 앱과 CLI에서 쓸 수 있고, VS Code는 필요하지 않습니다.
 
@@ -19,13 +19,13 @@ npm install -g playwright-chromium
 그다음 Claude Code에서 아래 두 줄을 차례로 입력합니다.
 
 ```
-/plugin marketplace add leekh4232/slidev-deck
-/plugin install slidev-deck@slidev-deck
+/plugin marketplace add leekh4232/open-with-slidev-for-claude
+/plugin install open-with-slidev-for-claude@open-with-slidev-for-claude
 ```
 
 ## 사용법
 
-말로 요청하거나 `/slidev-deck:slidev` 명령을 씁니다.
+말로 요청하거나 `/open-with-slidev-for-claude:slidev` 명령을 씁니다.
 
 - "lecture.md 슬라이드로 열어 줘"
 - "띄워 둔 슬라이드 목록 보여 줘"
@@ -54,7 +54,7 @@ npm install -g playwright-chromium
 
 ## 플러그인 없이 쓸 때와의 차이
 
-| 이럴 때 | 플러그인 없이 | slidev-deck |
+| 이럴 때 | 플러그인 없이 | Open with Slidev for Claude |
 |:--|:--|:--|
 | 월간 보고서를 메일로 보낼 때 | 파일 38개가 든 폴더가 생기고, 웹 서버가 있어야 열립니다 | HTML 파일 1개만 첨부하면 더블클릭으로 열립니다 |
 | 발표 직전에 디자인을 바꿀 때 | 새 테마를 따로 설치해야 슬라이드가 열립니다 | 내장 테마 32종은 이름만 바꾸면 알아서 받습니다 |
@@ -90,6 +90,6 @@ Slidev 53.0.0을 macOS에서 실행해 비교했습니다. 파일 수는 한 쪽
 - 내장 테마와 PDF 비밀번호 도구는 처음 쓸 때 npm에서 내려받으므로 인터넷이 필요합니다.
 - 이미 있는 PDF · PPTX · Markdown 결과물은 묻지 않고 새로 만듭니다. Slidev로 만들지 않은 HTML과 다른 파일이 섞인 PNG 폴더는 덮어쓰기 전에 확인합니다.
 - 웹(claude.ai/code)의 클라우드 세션에서는 미리보기를 볼 수 없습니다.
-- VS Code 확장 [Open with Slidev](https://open-with-slidev.hossam.kr)의 AI 도구를 함께 켜 두면 Claude가 그쪽 도구를 고를 수 있습니다. 이 플러그인을 쓰려면 `/slidev-deck:slidev`로 요청하세요.
+- VS Code 확장 [Open with Slidev](https://open-with-slidev.hossam.kr)의 AI 도구를 함께 켜 두면 Claude가 그쪽 도구를 고를 수 있습니다. 이 플러그인을 쓰려면 `/open-with-slidev-for-claude:slidev`로 요청하세요.
 
 개인이 만든 MIT 라이선스 플러그인이며 Anthropic이나 Slidev의 공식 제품이 아닙니다.

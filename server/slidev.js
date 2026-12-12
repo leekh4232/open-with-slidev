@@ -12,7 +12,7 @@ class ToolError extends Error {}
 
 // 플러그인 설정값이 비면 "${user_config.…}" 글자가 그대로 올 수 있어 빈 값으로 봄
 const env = name => { const v = (process.env[name] || '').trim(); return v.startsWith('${') ? '' : v }
-const DATA = env('SLIDEV_DATA') || path.join(os.homedir(), '.slidev-deck')
+const DATA = env('SLIDEV_DATA') || path.join(os.homedir(), '.open-with-slidev-for-claude')
 const START_PORT = Number(env('SLIDEV_PORT')) || 3130
 const DEFAULT_THEME = env('SLIDEV_DEFAULT_THEME')
 const THEMES_DIR = path.join(DATA, 'themes')
@@ -140,7 +140,7 @@ async function npmInstall(what, dir, pkgs) {
   while (!claim('npm')) await new Promise(r => setTimeout(r, 500))
   try {
     fs.mkdirSync(dir, { recursive: true })
-    if (!fs.existsSync(path.join(dir, 'package.json'))) fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'slidev-deck-cache', private: true }, null, 2))
+    if (!fs.existsSync(path.join(dir, 'package.json'))) fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'open-with-slidev-for-claude-cache', private: true }, null, 2))
     // legacy-peer-deps: 테마의 peer(@slidev/cli 등)를 끌어오지 않게. fetch-*: 느린 회선에서 끊기지 않게
     fs.writeFileSync(path.join(dir, '.npmrc'), 'legacy-peer-deps=true\naudit=false\nfund=false\nprogress=false\nfetch-retries=5\nfetch-timeout=600000\n')
     await run(what, `npm install --save ${pkgs.map(p => `"${p}"`).join(' ')}`, [], { cwd: dir, shell: true })

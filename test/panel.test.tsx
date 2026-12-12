@@ -2,7 +2,7 @@
 import { expect, test } from 'claude-code/testing'
 
 const PANE = {
-  plugin: 'slidev-deck', component: 'Pane', requestId: 'slides',
+  plugin: 'open-with-slidev-for-claude', component: 'Pane', requestId: 'slides',
   props: { title: '슬라이드', isFocused: false, bodyColumns: 50, placement: 'dock', scroll: { offset: 0, bodyRows: 40 }, view: {} },
 } as const
 const A = '/work/보고서/매출.md', B = '/work/README.md'
@@ -17,7 +17,7 @@ function fake(on: any, { app = true, taken = false } = {}) {
   on('session.start', (_: any, e: any) => ({ cwd: e.cwd }))
   on('session.root', () => ({ value: '/work' }))
   on('ui.open', () => ({ value: { isPlaced: true } }))
-  on('mcp.connect', () => ({ value: { isConnected: true, server: 'plugin:slidev-deck:slidev' } }))
+  on('mcp.connect', () => ({ value: { isConnected: true, server: 'plugin:open-with-slidev-for-claude:slidev' } }))
   on('mcp.call', (_: any, e: any) => {
     calls.push(e)
     const args = e.args ?? {}

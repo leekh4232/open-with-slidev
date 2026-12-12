@@ -9,7 +9,7 @@ const COMMAND = 'slidev-panel'
 const SHOWN = 30   // 한 번에 그리는 파일 수. 나머지는 이름으로 찾음
 const FORMATS = ['html', 'pdf', 'pptx', 'png', 'md']
 const EMPTY: View = { folder: '', decks: [], open: [], partial: false, query: '', busy: {}, jobs: 0, note: '', confirm: null }
-const view = atom({ plugin: 'slidev-deck', key: 'view' } as const, EMPTY, { shape: 'view-2' })
+const view = atom({ plugin: 'open-with-slidev-for-claude', key: 'view' } as const, EMPTY, { shape: 'view-2' })
 
 const base = (file: string) => (file.split(/[\\/]/).pop() ?? file).normalize('NFC')   // macOS 는 한글을 자모로 나눠 줄 수 있음
 const set = ($: EngineInterface, part: Partial<View>) => update($, view, v => ({ ...v, ...part }))
@@ -17,7 +17,7 @@ const set = ($: EngineInterface, part: Partial<View>) => update($, view, v => ({
 /** MCP 도구를 부르고 글을 돌려줌. 도구가 실패하면 그 안내문으로 던짐 */
 async function call($: EngineInterface, tool: string, args: Record<string, unknown>): Promise<string> {
   const server = await $.mcp.connect('slidev')
-  if (!server.isConnected) throw new Error(`slidev-deck 서버에 연결하지 못했습니다: ${server.message}`)
+  if (!server.isConnected) throw new Error(`Open with Slidev for Claude 서버에 연결하지 못했습니다: ${server.message}`)
   const { content, isError } = await $.mcp.call(server.server, tool, args)
   const text = content.map(c => (c.type === 'text' ? c.text : '')).join('')
   if (isError) throw new Error(text)

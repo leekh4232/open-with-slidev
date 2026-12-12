@@ -14,6 +14,6 @@ export type View = {
 
 declare module 'claude-code' {
   interface PluginState {
-    'slidev-deck': { view: Shaped<View> }
+    'open-with-slidev-for-claude': { view: Shaped<View> }
   }
 }
