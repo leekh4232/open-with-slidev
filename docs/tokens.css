@@ -1,0 +1,14 @@
+:root {
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px;
+  --text-sm: 0.9375rem; --text-md: 1.0625rem; --text-lead: clamp(1.125rem, 0.5vw + 0.9rem, 1.5rem);
+  --text-h2: clamp(2rem, 3.1vw + 0.5rem, 3.75rem); --text-h1: clamp(2.75rem, 5.4vw + 0.6rem, 6.5rem); --text-giant: clamp(3.5rem, 8.4vw, 9rem); --text-gain: clamp(1.5rem, 2vw, 2.5rem); --text-format: clamp(2.5rem, 4.4vw, 5rem);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --dur-micro: 120ms;
+  --color-paper: oklch(96.5% 0.012 320); --color-paper-2: oklch(92% 0.02 320); --color-paper-3: oklch(86% 0.03 320);
+  --color-ink: oklch(24% 0.075 330); --color-ink-2: oklch(33% 0.09 330); --color-muted: oklch(45% 0.06 330); --color-rule: oklch(24% 0.075 330 / 0.28);
+  --color-accent: oklch(88% 0.175 98); --color-accent-ink: oklch(24% 0.075 330); --color-accent-2: oklch(83% 0.17 95);
+  --color-tomato: oklch(70% 0.185 36); --color-focus: oklch(24% 0.075 330);
+  --font-display: "Gothic A1", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; --font-body: "Gothic A1", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; --font-outlier: "Nanum Gothic Coding", ui-monospace, monospace;
+  --radius-card: 4px;
+  --bar: 56px; --page: max(100svh, 640px);
+  --z-raised: 10; --z-sticky-nav: 300; --z-toast: 500;
+}
