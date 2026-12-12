@@ -3,7 +3,7 @@ const shot = document.querySelector('#shot')
 for (const b of buttons) b.addEventListener('click', () => {
   const name = b.textContent
   shot.src = `img/${name}.webp`
-  shot.alt = `${name} 테마로 만든 반복문 슬라이드`
+  shot.alt = `${name} 테마로 만든 월간 매출 보고 슬라이드`
   document.querySelector('#name').textContent = name
   for (const other of buttons) other.setAttribute('aria-pressed', other === b)
 })
