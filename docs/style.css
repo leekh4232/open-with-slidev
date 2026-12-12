@@ -53,11 +53,11 @@ figure, dl, dd, pre { margin: 0; }
 .side { display: grid; gap: var(--space-lg); align-content: start; }
 .side p:not(.fine) { font-size: var(--text-lead); }
 table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--text-md); line-height: 1.45; }
-th, td { padding: var(--space-lg) var(--space-md) var(--space-lg) 0; text-align: start; border-block-end: 1px solid var(--color-rule); }
+th, td { text-wrap: balance; padding: var(--space-lg) var(--space-md) var(--space-lg) 0; text-align: start; border-block-end: 1px solid var(--color-rule); }
 thead th { padding-block: var(--space-md); white-space: nowrap; }
-tbody th { width: 24%; font-weight: 600; }
+tbody th { width: 27%; font-weight: 600; }
 td { color: var(--color-muted); }
-th:last-child, td:last-child { width: 36%; padding-inline: var(--space-lg); background: var(--color-paper-2); color: var(--color-ink); font-weight: 600; }
+th:last-child, td:last-child { width: 37%; padding-inline: var(--space-lg); background: var(--color-paper-2); color: var(--color-ink); font-weight: 600; }
 thead th:last-child { border-radius: var(--radius-card) var(--radius-card) 0 0; }
 tbody tr:last-child > * { border-block-end: 0; }
 tbody tr:last-child td:last-child { border-radius: 0 0 var(--radius-card) var(--radius-card); }
