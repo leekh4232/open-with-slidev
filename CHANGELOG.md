@@ -4,7 +4,7 @@
 
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를, 버전은 [유의적 버전](https://semver.org/lang/ko/)을 따릅니다.
 
-## [미배포]
+## [0.14.1] - 2026-12-12
 
 ### 변경
 - 명령 팔레트의 명령이 모두 `Slidev:`로 시작합니다. 빌드 명령은 `Build with Slidev: PDF (.pdf)`에서 `Slidev: PDF (.pdf)`로 바뀌었습니다. 우클릭 메뉴의 **Build with Slidev** 하위 메뉴와 명령 ID는 그대로라, 지정해 둔 단축키도 그대로 동작합니다.
