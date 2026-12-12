@@ -4,7 +4,7 @@
 
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를, 버전은 [유의적 버전](https://semver.org/lang/ko/)을 따릅니다.
 
-## [미배포]
+## [0.15.0] - 2026-12-13
 
 ### 추가
 - AI 에이전트의 `slidev_list`에 `folder`를 주면 그 폴더의 md 파일도 찾습니다. `slidev_build`에는 사용자에게 확인한 뒤 덮어쓰는 `overwrite`가 생겼습니다.
