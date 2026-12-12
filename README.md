@@ -92,4 +92,11 @@ Slidev 53.0.0을 macOS에서 실행해 비교했습니다. 파일 수는 한 쪽
 - 웹(claude.ai/code)의 클라우드 세션에서는 미리보기를 볼 수 없습니다.
 - VS Code 확장 [Open with Slidev](https://open-with-slidev.hossam.kr)의 AI 도구를 함께 켜 두면 Claude가 그쪽 도구를 고를 수 있습니다. 이 플러그인을 쓰려면 `/open-with-slidev-for-claude:slidev`로 요청하세요.
 
+## 내려받는 것과 저장하는 것
+
+- 플러그인은 개인 정보를 모으거나 슬라이드 내용을 외부로 보내지 않습니다.
+- 내장 테마와 PDF 비밀번호 도구(`@neslinesli93/qpdf-wasm`)는 처음 쓸 때 npm에서 정해진 버전으로 받습니다. 테마를 받을 때는 `vite`도 함께 받습니다. 설치 중에 패키지의 스크립트는 실행하지 않습니다.
+- 받은 파일과 실행 기록은 Claude Code의 플러그인 데이터 폴더에 저장합니다.
+- 미리보기는 이 컴퓨터의 `localhost`에서 Slidev를 실행해 보여 줍니다. 테마나 슬라이드가 웹 글꼴이나 외부 이미지를 쓰면 브라우저가 해당 사이트에서 받습니다.
+
 개인이 만든 MIT 라이선스 플러그인이며 Anthropic이나 Slidev의 공식 제품이 아닙니다.

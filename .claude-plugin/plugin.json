@@ -1,11 +1,13 @@
 {
   "name": "open-with-slidev-for-claude",
   "displayName": "Open with Slidev for Claude",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "마크다운 슬라이드(Slidev)를 Claude Code 안에서 미리 보고 HTML · PDF · PPTX · PNG 로 내보냄. VS Code 없이 동작함",
   "author": {
     "name": "leekh"
   },
+  "homepage": "https://open-with-slidev-for-claude.hossam.kr",
+  "repository": "https://github.com/leekh4232/open-with-slidev-for-claude",
   "license": "MIT",
   "keywords": [
     "slidev",

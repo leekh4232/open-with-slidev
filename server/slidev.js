@@ -135,15 +135,14 @@ const isPathLike = v => /^(\.{1,2}[\\/]|[\\/]|[A-Za-z]:[\\/]|~)/.test(v)
 const themeCandidates = name => (name.startsWith('@') || name.startsWith('slidev-theme-') ? [name] : [`@slidev/theme-${name}`, `slidev-theme-${name}`])
 const catalogEntry = name => CATALOG.find(t => t.id === name || themeCandidates(name).includes(t.pkg)) || null
 
-/** npm 패키지를 dir 에 설치함. 여러 세션의 npm 이 같은 폴더를 동시에 건드리지 않게 하나씩 돌림 */
+/** npm 패키지를 dir 에 설치함. pkgs 는 '이름@버전'으로 버전을 고정해 넘김. 여러 세션의 npm 이 같은 폴더를 동시에 건드리지 않게 하나씩 돌림 */
 async function npmInstall(what, dir, pkgs) {
   while (!claim('npm')) await new Promise(r => setTimeout(r, 500))
   try {
     fs.mkdirSync(dir, { recursive: true })
     if (!fs.existsSync(path.join(dir, 'package.json'))) fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'open-with-slidev-for-claude-cache', private: true }, null, 2))
-    // legacy-peer-deps: 테마의 peer(@slidev/cli 등)를 끌어오지 않게. fetch-*: 느린 회선에서 끊기지 않게
-    fs.writeFileSync(path.join(dir, '.npmrc'), 'legacy-peer-deps=true\naudit=false\nfund=false\nprogress=false\nfetch-retries=5\nfetch-timeout=600000\n')
-    await run(what, `npm install --save ${pkgs.map(p => `"${p}"`).join(' ')}`, [], { cwd: dir, shell: true })
+    // legacy-peer-deps: 테마의 peer(@slidev/cli 등)를 끌어오지 않게. fetch-*: 느린 회선에서 끊기지 않게. ignore-scripts: 받은 패키지가 설치 중에 명령을 실행하지 못하게
+    await run(what, `npm install --save-exact --ignore-scripts --legacy-peer-deps --no-audit --no-fund --no-progress --fetch-retries=5 --fetch-timeout=600000 ${pkgs.map(p => `"${p}"`).join(' ')}`, [], { cwd: dir, shell: true })
   } finally { release('npm') }
 }
 /** Slidev 에 --theme 로 넘길 값. ''이면 프런트매터나 Slidev 기본값을 그대로 씀. 내장 테마는 처음 쓸 때 내려받음 */
@@ -161,7 +160,7 @@ async function prepareTheme(file, root) {
   }
   const dir = path.join(THEMES_DIR, 'node_modules', entry.pkg)
   // vite 는 vite.config 를 가진 테마(neversink 등)가 필요로 함
-  if (!fs.existsSync(path.join(dir, 'package.json'))) await npmInstall(`테마 '${entry.id}' 를 내려받지 못했습니다`, THEMES_DIR, [entry.pkg, 'vite'])
+  if (!fs.existsSync(path.join(dir, 'package.json'))) await npmInstall(`테마 '${entry.id}' 를 내려받지 못했습니다`, THEMES_DIR, [`${entry.pkg}@${entry.version}`, 'vite@8.4.2'])
   return dir
 }
 

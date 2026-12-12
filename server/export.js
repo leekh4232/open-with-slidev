@@ -7,6 +7,7 @@ const s = require('./slidev.js')
 const swap = (f, to) => f.replace(/\.md$/i, to)
 const token = info => Buffer.from(JSON.stringify(info), 'utf8').toString('base64url')
 const QPDF = '@neslinesli93/qpdf-wasm'
+const QPDF_VERSION = '0.3.1'
 
 async function exportDeck(file, format, { password, overwrite } = {}) {
   if (password && format !== 'pdf') throw new s.ToolError('password 는 format 이 pdf 일 때만 씁니다.')
@@ -44,7 +45,7 @@ async function exportDeck(file, format, { password, overwrite } = {}) {
       { cwd: root, env: { OWS_PORT: `export-${slot}` } })
     if (tmp) {
       const dir = path.join(s.TOOLS_DIR, 'node_modules', QPDF)
-      if (!fs.existsSync(path.join(dir, 'dist', 'qpdf.js'))) await s.npmInstall('PDF 비밀번호 도구(qpdf)를 내려받지 못했습니다', s.TOOLS_DIR, [QPDF])
+      if (!fs.existsSync(path.join(dir, 'dist', 'qpdf.js'))) await s.npmInstall('PDF 비밀번호 도구(qpdf)를 내려받지 못했습니다', s.TOOLS_DIR, [`${QPDF}@${QPDF_VERSION}`])
       await s.run('PDF 비밀번호를 걸지 못했습니다', process.execPath, [path.join(__dirname, 'encrypt.js'), token({ pkgDir: dir, input: made, output: out })], { cwd: root, env: { OWS_PDF_PASSWORD: password } })
     }
   } finally {
