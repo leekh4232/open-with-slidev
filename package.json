@@ -338,8 +338,8 @@
         },
         "openWithSlidev.stopOnClose": {
           "type": "boolean",
-          "default": false,
-          "description": "md 편집기 탭을 닫으면 그 파일의 Slidev 서버(터미널)도 끈다"
+          "default": true,
+          "description": "md 편집기 탭을 닫으면 그 파일의 Slidev 서버(터미널)도 끈다. 끄면 편집기를 닫아도 서버가 남는다"
         },
         "openWithSlidev.pdfPassword": {
           "type": "string",

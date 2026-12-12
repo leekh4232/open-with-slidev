@@ -602,6 +602,13 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
     return { fm, themeArg: entry ? (await ensureTheme(entry)) || '' : themeArg, themeMissing }
   }
 
+  const tabFile = t => t?.input?.uri?.fsPath
+  /** 보고 있는 탭이 서버를 띄운 md 의 임시 탭(탐색기에서 한 번 클릭해 연 것)이면 고정한다. 임시 탭은 다른 파일을 클릭하면 교체돼 stopOnClose 가 서버를 끄기 때문이다. */
+  const keepTab = () => {
+    const tab = vscode.window.tabGroups.activeTabGroup.activeTab
+    if (tab?.isPreview && sessions.has(tabFile(tab))) vscode.commands.executeCommand('workbench.action.keepEditor')
+  }
+
   /** 파일 하나를 Slidev 로 띄운다 (open 에서 검사가 끝난 뒤). */
   const launch = async (file, root, previewIn, customCommand, remote, { agent = false, restart = false } = {}) => {
     const c = cfg()
@@ -667,6 +674,7 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
 
     const terminal = vscode.window.createTerminal({ name: `Slidev: ${path.basename(file)} :${port}`, cwd: root })
     sessions.set(file, { terminal, port, url, remote, pkgDirs })
+    if (c.get('stopOnClose', true)) keepTab()
     terminal.show(agent || previewIn === 'vscode')   // 에이전트가 띄울 때는 포커스를 빼앗지 않는다
     // 터미널에는 실행기(launch.js) 한 줄만 보낸다. 실행기가 색이 입혀진 영어 배너(파일·루트·포트·테마·명령)를 찍고 같은 터미널에서 Slidev 명령을 돌린다.
     // 인자는 base64url JSON 이라 셸(bash·zsh·PowerShell·cmd)마다 다른 따옴표 규칙을 타지 않는다. 서버가 뜬 뒤에는 아무것도 보내지 않는다 (Slidev 가 키 입력을 단축키로 받는다).
@@ -937,9 +945,9 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
     for (const [k, v] of sessions) if (v.terminal === t) sessions.delete(k)
   }))
   // 문서(onDidCloseTextDocument)가 아니라 편집기 탭을 본다: AI 에이전트가 탭 없이 문서를 열고 닫을 때 서버가 꺼지지 않게
-  const tabFile = t => t.input?.uri?.fsPath
   context.subscriptions.push(vscode.window.tabGroups.onDidChangeTabs(e => {
-    if (!cfg().get('stopOnClose', false)) return
+    if (!cfg().get('stopOnClose', true)) return
+    keepTab()
     const open = new Set(vscode.window.tabGroups.all.flatMap(g => g.tabs).map(tabFile))
     for (const file of e.closed.map(tabFile)) {
       const s = sessions.get(file)

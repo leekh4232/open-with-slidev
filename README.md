@@ -60,7 +60,7 @@ Slidev는 이렇게 찾습니다.
 
 명령 팔레트(`Cmd/Ctrl+Shift+P`)에서 `Slidev: Open with Slidev`로도 실행할 수 있습니다. md 편집기가 열려 있지 않으면 워크스페이스의 md 파일 목록이 떠서 고를 수 있습니다.
 
-다른 md를 열면 다음 빈 포트에 서버가 하나 더 뜨고, 먼저 띄운 슬라이드는 그대로 남습니다. 터미널 이름에 파일 이름과 포트가 보입니다(`Slidev: slides.md :3030`). 서버를 끄려면 해당 터미널에서 `Ctrl+C`를 누르거나 터미널을 닫습니다. `openWithSlidev.stopOnClose`를 켜면 md 편집기 탭을 닫을 때 그 파일의 서버도 함께 꺼집니다.
+다른 md를 열면 다음 빈 포트에 서버가 하나 더 뜨고, 먼저 띄운 슬라이드는 그대로 남습니다. 터미널 이름에 파일 이름과 포트가 보입니다(`Slidev: slides.md :3030`). 서버를 끄려면 해당 터미널에서 `Ctrl+C`를 누르거나 터미널을 닫습니다. md 편집기 탭을 닫으면 그 파일의 서버도 함께 꺼집니다. 편집기를 닫고 브라우저만 보며 발표하려면 `openWithSlidev.stopOnClose`를 끕니다.
 
 ### 태블릿 발표
 
@@ -249,7 +249,7 @@ sidebar: true      # 생략하면 켬
 | `openWithSlidev.openPresenter` | `false` | 발표자 모드(`/presenter`)도 외부 브라우저로 함께 엽니다. |
 | `openWithSlidev.presenterPassword` | (없음) | **Present to Tablets**로 띄울 때 발표자 화면의 비밀번호. 영문 · 숫자 · `-` · `_`만 씁니다. 비우면 실행할 때마다 6자를 새로 만듭니다. 설정에 평문으로 저장됩니다. |
 | `openWithSlidev.filePatterns` | `["**/*.md"]` | 편집기 우클릭 메뉴를 보일 파일(glob, 워크스페이스 기준). 폴더 없이 쓰면 파일 이름만 비교합니다. 탐색기 메뉴는 `.md` 전체에 보이고 실행 시 검사합니다. |
-| `openWithSlidev.stopOnClose` | `false` | md 편집기 탭을 닫으면 그 파일의 서버(터미널)도 끕니다. |
+| `openWithSlidev.stopOnClose` | `true` | md 편집기 탭을 닫으면 그 파일의 서버(터미널)도 끕니다. |
 | `openWithSlidev.pdfPassword` | (없음) | `PDF (.pdf, 비밀번호 설정)`과 `HTML + PDF(비밀번호 설정) 일괄 빌드`가 PDF에 거는 기본 비밀번호. 비우면 실행할 때마다 입력 창으로 받습니다. 비밀번호 설정이 붙지 않은 메뉴에는 적용하지 않습니다. 설정에 평문으로 저장됩니다. |
 
 설정 예시:
