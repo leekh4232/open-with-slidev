@@ -1,6 +1,6 @@
 # Open with Slidev for Claude
 
-Claude Code에서 마크다운 파일을 [Slidev](https://sli.dev) 슬라이드로 띄우고 HTML · PDF · PPTX · PNG로 내보내는 플러그인입니다. 데스크톱 앱과 CLI에서 쓸 수 있고, VS Code는 필요하지 않습니다.
+Claude Code에서 마크다운 파일을 [Slidev](https://sli.dev) 슬라이드로 띄우고 HTML · PDF · PPTX · PNG로 내보내는 플러그인입니다. 데스크톱 앱과 CLI에서 쓸 수 있습니다.
 
 ## 설치
 
@@ -89,7 +89,6 @@ Slidev 53.0.0을 macOS에서 실행해 비교했습니다. 파일 수는 한 쪽
 - 내장 테마와 PDF 비밀번호 도구는 처음 쓸 때 npm에서 내려받으므로 인터넷이 필요합니다.
 - 이미 있는 PDF · PPTX · Markdown 결과물은 묻지 않고 새로 만듭니다. Slidev로 만들지 않은 HTML과 다른 파일이 섞인 PNG 폴더는 덮어쓰기 전에 확인합니다.
 - 웹(claude.ai/code)의 클라우드 세션에서는 미리보기를 볼 수 없습니다.
-- VS Code 확장 [Open with Slidev](https://open-with-slidev.hossam.kr)의 AI 도구를 함께 켜 두면 Claude가 그쪽 도구를 고를 수 있습니다. 이 플러그인을 쓰려면 `/open-with-slidev-for-claude:slidev`로 요청하세요.
 
 ## 내려받는 것과 저장하는 것
 
