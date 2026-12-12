@@ -32,42 +32,42 @@
       {
         "command": "openWithSlidev.build",
         "title": "HTML (.html, 서버 없이 열리는 한 파일)",
-        "category": "Build with Slidev"
+        "category": "Slidev"
       },
       {
         "command": "openWithSlidev.export.pdf",
         "title": "PDF (.pdf)",
-        "category": "Build with Slidev"
+        "category": "Slidev"
       },
       {
         "command": "openWithSlidev.export.pdfPassword",
         "title": "PDF (.pdf, 비밀번호 설정)",
-        "category": "Build with Slidev"
+        "category": "Slidev"
       },
       {
         "command": "openWithSlidev.export.pptx",
         "title": "PowerPoint (.pptx)",
-        "category": "Build with Slidev"
+        "category": "Slidev"
       },
       {
         "command": "openWithSlidev.export.png",
         "title": "PNG (슬라이드별 이미지 폴더)",
-        "category": "Build with Slidev"
+        "category": "Slidev"
       },
       {
         "command": "openWithSlidev.export.md",
         "title": "Markdown (.md + 슬라이드 PNG)",
-        "category": "Build with Slidev"
+        "category": "Slidev"
       },
       {
         "command": "openWithSlidev.buildAll",
         "title": "HTML + PDF 일괄 빌드",
-        "category": "Build with Slidev"
+        "category": "Slidev"
       },
       {
         "command": "openWithSlidev.buildAllPassword",
         "title": "HTML + PDF(비밀번호 설정) 일괄 빌드",
-        "category": "Build with Slidev"
+        "category": "Slidev"
       },
       {
         "command": "openWithSlidev.downloadThemes",
