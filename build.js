@@ -9,6 +9,9 @@ const os = require('os')
 const { pathToFileURL } = require('url')
 
 const info = JSON.parse(Buffer.from(process.argv[2] || '', 'base64url').toString('utf8'))
+// macOS opens a Korean folder by either Unicode form, but Vite compares the entry with the name on disk: an NFC path to an
+// NFD folder fails with 'RolldownError: The "fileName" ...'. Only the folder is resolved, so a symlinked .md keeps its own folder.
+if (process.platform === 'darwin') info.entry = path.join(fs.realpathSync.native(path.dirname(info.entry)), path.basename(info.entry))
 // Before Slidev is imported: without this, components are not found when the path has brackets ("[01] course").
 if (/[[\]]/.test(info.entry + (info.theme || ''))) require('./glob-fix.js')
 // Themes that load grammar files from Slidev's dependencies (hossam's setup/shiki.ts) cannot resolve them from this

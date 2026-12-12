@@ -4,6 +4,11 @@
 
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를, 버전은 [유의적 버전](https://semver.org/lang/ko/)을 따릅니다.
 
+## [0.14.2] - 2026-12-13
+
+### 수정
+- macOS에서 이름의 자모가 분리되어 저장된(NFD) 한글 폴더 안의 md도 HTML로 빌드됩니다. 전에는 `RolldownError: The "fileName" or "name" properties …` 오류로 실패했습니다. 우클릭 빌드, 명령줄(`cli.js`), AI 에이전트의 `slidev_build`에 모두 해당합니다.
+
 ## [0.14.1] - 2026-12-12
 
 ### 변경
