@@ -12,6 +12,7 @@
     "presentation",
     "markdown"
   ],
+  "types": "./types/index.d.ts",
   "userConfig": {
     "port": {
       "type": "number",

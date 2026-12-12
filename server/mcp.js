@@ -3,9 +3,10 @@ const path = require('path')
 const fs = require('fs')
 const { spawn } = require('child_process')
 const { version } = require('../.claude-plugin/plugin.json')
-const { CATALOG, ToolError, killTree, running } = require('./slidev.js')
+const { CATALOG, ToolError, diskPath, killTree, running } = require('./slidev.js')
 const preview = require('./preview.js')
 const { exportDeck } = require('./export.js')
+const { findDecks } = require('./decks.js')
 
 const INSTRUCTIONS = `Slidev decks (슬라이드, 발표 자료) without VS Code: live preview and export. Prefer these tools over running "slidev" in a shell.
 1. Write the deck as a .md file. Built-in theme names: slidev_themes.
@@ -21,7 +22,9 @@ const TOOLS = [
     browser: { type: 'boolean', description: "Also open the URL in the user's default browser. Use when this session has no in-app browser tools (terminal CLI)." },
     restart: { type: 'boolean', description: 'Restart on the same port. Needed only after changing "theme" in the frontmatter.' },
   }, ['file']),
-  tool('slidev_list', 'List running Slidev previews, including those started by other Claude sessions on this computer.', {}, [], true),
+  tool('slidev_list', 'List running Slidev previews, including those started by other Claude sessions on this computer. With folder, also list the .md files under it (deck: true = looks like a Slidev deck).', {
+    folder: { type: 'string', description: 'Absolute path of a folder to search for decks' },
+  }, [], true),
   tool('slidev_stop', 'Stop the preview server of one deck. Previews also stop when the session that started them ends.', { file }, ['file']),
   tool('slidev_export', 'Export a deck (슬라이드 내보내기) next to the .md and return the created path. Can take a minute or more.', {
     file,
@@ -35,8 +38,7 @@ const TOOLS = [
 function deckPath(value) {
   if (typeof value !== 'string' || !path.isAbsolute(value) || !/\.md$/i.test(value)) throw new ToolError(`file 은 .md 파일의 절대 경로여야 합니다: ${value}`)
   if (!fs.existsSync(value)) throw new ToolError(`파일이 없습니다: ${value}`)
-  // macOS 는 한글 이름을 NFD · NFC 둘 다로 줄 수 있어, 같은 덱을 같은 문자열로 맞춤
-  return path.resolve(process.platform === 'darwin' ? value.normalize('NFC') : value)
+  return diskPath(value)
 }
 function openBrowser(url) {
   const [cmd, args] = process.platform === 'darwin' ? ['open', [url]] : process.platform === 'win32' ? ['cmd', ['/c', 'start', '', url]] : ['xdg-open', [url]]
@@ -46,7 +48,14 @@ function openBrowser(url) {
 let exporting = Promise.resolve()   // 내보내기는 하나씩: Chromium 이 메모리를 많이 씀
 async function call(name, args) {
   if (name === 'slidev_themes') return CATALOG.map(t => `${t.id} — ${t.description}`).join('\n')
-  if (name === 'slidev_list') return preview.list().map(({ file, url, ready }) => ({ file, url, ready: Boolean(ready) }))
+  if (name === 'slidev_list') {
+    const open = preview.list().map(({ file, url, ready }) => ({ file, url, ready: Boolean(ready) }))
+    if (args.folder === undefined) return open
+    if (typeof args.folder !== 'string' || !path.isAbsolute(args.folder)) throw new ToolError(`folder 는 절대 경로여야 합니다: ${args.folder}`)
+    if (!fs.existsSync(args.folder)) throw new ToolError(`폴더가 없습니다: ${args.folder}`)
+    const folder = diskPath(args.folder)
+    return { folder, open, ...findDecks(folder) }
+  }
   const deck = deckPath(args.file)
   if (name === 'slidev_stop') return preview.stop(deck)
   if (name === 'slidev_open') {

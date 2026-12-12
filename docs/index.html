@@ -19,8 +19,10 @@
   <div class="wrap">
     <a class="wordmark" href="#main">slidev-deck</a>
     <nav aria-label="페이지 안">
+      <a href="#tokens">토큰 절약</a>
       <a href="#compare">비교</a>
       <a href="#benefits">이점</a>
+      <a href="#panel">패널</a>
       <a href="#themes">테마</a>
       <a href="#install">설치</a>
     </nav>
@@ -43,6 +45,21 @@
       <figure><img src="img/plan.webp" width="1400" height="789" alt="dracula 테마로 만든 텀블러 구독 기획안 슬라이드"><figcaption><span>“기획안 열어 줘”</span><code>localhost:3130</code></figcaption></figure>
       <figure><img src="img/bricks.webp" width="1400" height="789" alt="bricks 테마로 만든 월간 매출 보고 슬라이드"><figcaption><span>“매출 보고서도 열어 줘”</span><code>localhost:3131</code></figcaption></figure>
       <figure><img src="img/team.webp" width="1400" height="789" alt="nord 테마로 만든 조별 과제 발표 슬라이드"><figcaption><span>“조별 과제도 같이”</span><code>localhost:3132</code></figcaption></figure>
+    </div>
+  </section>
+
+  <section class="tokens" id="tokens">
+    <div class="wrap">
+      <div class="say">
+        <h2>Claude의 토큰을 아낍니다</h2>
+        <p>실행 명령을 여러 번 시도하고 오류 로그를 읽는 과정이 도구 호출 두세 번으로 줄어듭니다.</p>
+        <p class="estimate"><strong>실제로 측정한 값이 아니라 Claude Code가 추정한 값입니다.</strong> 작업에 따라 달라지며, 기본 테마로 한 번 열기만 할 때는 거의 줄지 않습니다.</p>
+      </div>
+      <dl>
+        <div class="lead"><dt>열기, 내보내기, 중지 과정의 예상 감소율</dt><dd>60~80%</dd></div>
+        <div><dt>작성까지 포함한 전체 작업</dt><dd>10~25%</dd></div>
+        <div><dt>패널 버튼으로 직접 조작</dt><dd>100%</dd></div>
+      </dl>
     </div>
   </section>
 
@@ -84,6 +101,18 @@
         <div class="say"><h3>서버가 남지 않습니다</h3><p>세션이 끝나면 그 세션이 띄운 서버도 꺼집니다.</p></div>
       </article>
     </div>
+  </section>
+
+  <section class="panel wrap" id="panel">
+    <div class="say">
+      <h2>말 대신 버튼으로도 엽니다</h2>
+      <p><code>/slidev-panel</code>을 입력하면 폴더 안의 슬라이드가 옆 패널에 모입니다.</p>
+      <p>열기, 중지, 내보내기 버튼은 Claude를 거치지 않고 바로 동작합니다.</p>
+    </div>
+    <figure>
+      <img src="img/panel.webp" width="1440" height="1080" alt="슬라이드 세 개의 이름과 열기, 보기, 중지, 내보내기 버튼이 보이는 패널. 두 개는 주소와 함께 열려 있음">
+      <figcaption>터미널의 Claude Code에서 연 실제 패널입니다. 데스크톱 앱에서는 앱의 버튼 모양으로 나옵니다.</figcaption>
+    </figure>
   </section>
 
   <section class="themes" id="themes">

@@ -49,6 +49,18 @@ test('세션 둘이 덱 셋을 동시에 열고, 목록 · 재사용 · 중지�
   assert.equal((await one.call('slidev_list')).length, 2)
 })
 
+test('폴더에서 슬라이드 찾기', async () => {
+  deck('메모.md', '# 슬라이드가 아닌 글\n')
+  deck('node_modules/x/d.md', '---\ntheme: seriph\n---\n')
+  const { decks, open, partial } = await one.call('slidev_list', { folder: tmp })
+  const of = f => decks.find(d => d.file === f)
+  assert.deepEqual([of(a).deck, of(b).deck, of(c).deck, of(c).theme], [true, false, true, 'seriph'])
+  assert.equal(decks.find(d => d.file.endsWith('메모.md'.normalize('NFC'))).deck, false)
+  assert.ok(!decks.some(d => d.file.includes('node_modules')))
+  assert.equal(open.length, 2)
+  assert.equal(partial, false)
+})
+
 test('내보내기', async () => {
   for (const [format, out] of [['html', 'c.html'], ['pdf', 'c.pdf'], ['png', 'c-png'], ['pptx', 'c.pptx'], ['md', 'c-md/c.md']]) {
     const r = await one.call('slidev_export', { file: c, format })
@@ -62,6 +74,16 @@ test('내보내기', async () => {
   assert.ok(fs.readFileSync(r.created).includes('/Encrypt'))
   deck('b.html', '<p>직접 만든 파일</p>')
   assert.match((await one.call('slidev_export', { file: b, format: 'html' })).error, /덮어써도/)
+})
+
+test('자모로 나뉜 한글 폴더(macOS)에서도 HTML 을 만듦', async () => {
+  const f = path.join(tmp, '보고서'.normalize('NFD'), 'n.md')
+  fs.mkdirSync(path.dirname(f)); fs.writeFileSync(f, '---\ntitle: n\n---\n\n# 제목 n\n')
+  for (const file of process.platform === 'darwin' ? [f, f.normalize('NFC')] : [f]) {
+    const r = await one.call('slidev_export', { file, format: 'html' })
+    assert.ok(!r.error, r.error)
+    assert.ok(fs.existsSync(r.created))
+  }
 })
 
 test('세션이 끝나면 그 세션이 띄운 서버만 끝남', async () => {

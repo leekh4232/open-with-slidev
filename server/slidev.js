@@ -74,6 +74,9 @@ function slidevArgs(pkg, file, theme) {
   return [...preload.flatMap(f => ['-r', path.join(__dirname, f)]), path.join(pkg, 'bin', 'slidev.mjs')]
 }
 
+/** 디스크에 적힌 그대로의 경로. macOS 는 같은 한글 이름을 NFC · NFD 둘 다로 열어 주는데, Vite 는 디스크의 이름을 쓰므로 다르게 넘기면 HTML 을 만들지 못함 */
+const diskPath = p => (process.platform === 'darwin' ? fs.realpathSync.native(p) : path.resolve(p))
+
 // ---------- 자식 프로세스 ----------
 /** pid 와 그 아래 프로세스를 모두 끝냄. pid 는 detached 로 띄운 것이어야 함 (POSIX 는 프로세스 그룹으로 끝냄) */
 function killTree(pid) {
@@ -162,4 +165,4 @@ async function prepareTheme(file, root) {
   return dir
 }
 
-module.exports = { CATALOG, CLAIMS, DATA, START_PORT, TOOLS_DIR, ToolError, alive, causeOf, claim, claimFile, findRoot, findSlidev, frontmatterTheme, hasPlaywright, killTree, npmInstall, prepareTheme, readClaim, release, run, running, slidevArgs }
+module.exports = { CATALOG, CLAIMS, DATA, START_PORT, TOOLS_DIR, ToolError, alive, causeOf, claim, claimFile, diskPath, findRoot, findSlidev, frontmatterTheme, hasPlaywright, killTree, npmInstall, prepareTheme, readClaim, release, run, running, slidevArgs }

@@ -8,5 +8,6 @@
 - HTML 한 파일 · PDF(비밀번호 가능) · PPTX · PNG · Markdown 내보내기(`slidev_export`)
 - 내장 테마 32종 목록과 자동 내려받기(`slidev_themes`)
 - `/slidev-deck:slidev` 명령
+- 슬라이드 패널(`/slidev-panel`): 폴더 안의 덱마다 열기 · 보기 · 중지 · 내보내기 버튼
 - 설정 2개: 시작 포트(`3130`), 기본 테마
 - GitHub Pages 소개 페이지(`docs/`)
