@@ -8,139 +8,147 @@
 <meta property="og:title" content="slidev-deck">
 <meta property="og:description" content="Claude Code에서 마크다운 슬라이드를 띄우고, 고치고, 내보내는 Slidev 플러그인">
 <meta property="og:type" content="website">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;700;900&family=Nanum+Gothic+Coding&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<a class="skip" href="#install">설치 방법으로 건너뛰기</a>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
 
-<header class="bar">
-  <a class="wordmark" href="#top">slidev-deck</a>
-  <nav aria-label="페이지 안">
-    <a href="#compare">비교</a>
-    <a href="#themes">테마</a>
-    <a href="#install">설치</a>
-  </nav>
+<header class="top">
+  <div class="wrap">
+    <a class="wordmark" href="#main">slidev-deck</a>
+    <nav aria-label="페이지 안">
+      <a href="#compare">비교</a>
+      <a href="#benefits">이점</a>
+      <a href="#themes">테마</a>
+      <a href="#install">설치</a>
+    </nav>
+  </div>
 </header>
 
-<main class="doc">
-  <!-- 왼쪽: 이 페이지의 원문. script.js 가 슬라이드마다 편집 칸을 채움 -->
-  <div class="file" id="file" role="group" aria-label="이 페이지의 마크다운 원문"></div>
-
-  <div class="deck" id="deck">
-    <i class="stop" id="top" style="--i:0"></i>
-    <section class="slide plum hero">
-      <h1 data-h>말하면 열리고, 고치면 바뀌는 슬라이드</h1>
-      <p class="lead" data-p>Claude Code에서 마크다운 슬라이드를 만드는 Slidev 플러그인입니다.</p>
-      <div class="actions" data-part="Actions">
-        <a class="btn" href="#install">설치하기</a>
-        <a class="more" href="#compare">없을 때와 비교하기</a>
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <h1>말하면 열리고, 고치면 바뀌는 슬라이드</h1>
+      <div class="intro">
+        <p>Claude Code에서 마크다운 슬라이드를 띄우고 내보내는 Slidev 플러그인입니다.</p>
+        <div class="actions">
+          <a class="btn" href="#install">설치하기</a>
+          <a class="more" href="#compare">없을 때와 비교하기</a>
+        </div>
       </div>
-    </section>
+    </div>
+    <div class="stage">
+      <figure><img src="img/dracula.webp" width="1400" height="789" alt="dracula 테마로 만든 파이썬 반복문 슬라이드"><figcaption><span>“1주차 열어 줘”</span><code>localhost:3130</code></figcaption></figure>
+      <figure><img src="img/bricks.webp" width="1400" height="789" alt="bricks 테마로 만든 같은 슬라이드"><figcaption><span>“2주차도 열어 줘”</span><code>localhost:3131</code></figcaption></figure>
+      <figure><img src="img/nord.webp" width="1400" height="789" alt="nord 테마로 만든 같은 슬라이드"><figcaption><span>“과제 덱도 같이”</span><code>localhost:3132</code></figcaption></figure>
+    </div>
+  </section>
 
-    <i class="stop" id="open" style="--i:1"></i>
-    <section class="slide paper ports">
-      <h2 data-h>덱마다 포트를 하나씩 줍니다</h2>
-      <ul class="portlist" data-part="Ports">
-        <li><span class="ask">“1주차 열어 줘”</span><b class="num">3130</b></li>
-        <li><span class="ask">“2주차도 열어 줘”</span><b class="num">3131</b></li>
-        <li><span class="ask">“과제 덱도 같이”</span><b class="num">3132</b></li>
-      </ul>
-      <p class="note" data-p>데스크톱 앱은 앱 안의 브라우저에, CLI는 기본 브라우저에 띄웁니다. 세션이 여러 개여도 같은 목록을 봅니다.</p>
-    </section>
-
-    <i class="stop" id="compare" style="--i:2"></i>
-    <section class="slide tomato compare">
-      <h2 data-h>같은 Claude, 다른 결과</h2>
-      <p class="note" data-p>덱은 두 경우 모두 Claude가 씁니다. 띄우고 내보내는 과정이 달라집니다.</p>
-      <table data-part="Compare">
-        <thead><tr><th scope="col">상황</th><th scope="col">플러그인 없이</th><th scope="col">slidev-deck</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">설치 안 된 테마</th><td data-l="플러그인 없이">서버가 종료돼 따로 설치해야 함</td><td data-l="slidev-deck">내장 32종은 자동으로 받음</td></tr>
-          <tr><th scope="row">HTML 만들기</th><td data-l="플러그인 없이">파일 38개, 웹 서버 필요</td><td data-l="slidev-deck">파일 1개, 더블클릭으로 열림</td></tr>
-          <tr><th scope="row"><code>[01] 과목</code> 폴더</th><td data-l="플러그인 없이">컴포넌트가 빠진 채 완료</td><td data-l="slidev-deck">컴포넌트까지 그대로 나옴</td></tr>
-          <tr><th scope="row">다른 세션의 덱</th><td data-l="플러그인 없이">포트와 프로세스를 직접 찾음</td><td data-l="slidev-deck">목록에서 보고 바로 중지</td></tr>
-          <tr><th scope="row">PDF 비밀번호</th><td data-l="플러그인 없이">별도 도구로 처리</td><td data-l="slidev-deck">내보낼 때 함께 지정</td></tr>
-        </tbody>
-      </table>
+  <section class="compare wrap" id="compare">
+    <div class="side">
+      <h2>같은 Claude, 다른 결과</h2>
+      <p>덱은 두 경우 모두 Claude가 씁니다. 띄우고 내보내는 과정이 달라집니다.</p>
       <p class="fine">Slidev 53.0.0을 macOS에서 실행해 비교했습니다. 파일 수는 한 쪽짜리 덱 기준입니다.</p>
-    </section>
+    </div>
+    <table>
+      <thead><tr><th scope="col">상황</th><th scope="col">플러그인 없이</th><th scope="col">slidev-deck</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">설치 안 된 테마</th><td data-l="플러그인 없이">서버가 종료돼 따로 설치해야 함</td><td data-l="slidev-deck">내장 32종은 자동으로 받음</td></tr>
+        <tr><th scope="row">HTML 만들기</th><td data-l="플러그인 없이">파일 38개, 웹 서버 필요</td><td data-l="slidev-deck">파일 1개, 더블클릭으로 열림</td></tr>
+        <tr><th scope="row"><code>[01] 과목</code> 폴더</th><td data-l="플러그인 없이">컴포넌트가 빠진 채 완료</td><td data-l="slidev-deck">컴포넌트까지 그대로 나옴</td></tr>
+        <tr><th scope="row">다른 세션의 덱</th><td data-l="플러그인 없이">포트와 프로세스를 직접 찾음</td><td data-l="slidev-deck">목록에서 보고 바로 중지</td></tr>
+        <tr><th scope="row">PDF 비밀번호</th><td data-l="플러그인 없이">별도 도구로 처리</td><td data-l="slidev-deck">내보낼 때 함께 지정</td></tr>
+      </tbody>
+    </table>
+  </section>
 
-    <i class="stop" id="benefits" style="--i:3"></i>
-    <section class="slide paper benefits">
-      <h2 data-h>플러그인을 쓰면 좋은 점 네 가지</h2>
-      <dl class="gains" data-part="Benefits">
-        <div><dt>시작이 막히지 않습니다</dt><dd>내장 테마를 받고 빈 포트를 골라 바로 띄웁니다.</dd></div>
-        <div><dt>화면을 보고 고칩니다</dt><dd>쪽마다 이미지로 뽑아 잘린 곳을 찾습니다.</dd></div>
-        <div><dt>결과를 바로 보냅니다</dt><dd>HTML도 파일 하나라 그대로 전달하면 됩니다.</dd></div>
-        <div><dt>서버가 남지 않습니다</dt><dd>세션이 끝나면 그 세션이 띄운 서버도 꺼집니다.</dd></div>
-      </dl>
-      <p class="note" data-p>Claude는 실행 명령을 조립하는 대신 정해진 도구를 부르고, 내용과 배치에 집중합니다.</p>
-    </section>
+  <section class="benefits wrap" id="benefits">
+    <div class="say"><h2>플러그인을 쓰면 좋은 점 네 가지</h2><p>Claude는 실행 명령을 조립하는 대신 내용과 배치에 집중합니다.</p></div>
+    <div class="grid">
+      <article class="look">
+        <div class="say"><h3>잘린 쪽을 찾아 고칩니다</h3><p>쪽마다 이미지로 뽑아 확인하라는 지침이 들어 있습니다.</p></div>
+        <div class="proof">
+          <figure><img src="img/over.webp" width="1200" height="676" alt="목록이 길어 아래쪽 코드가 잘린 슬라이드"><figcaption>고치기 전, 아래쪽 코드가 잘림</figcaption></figure>
+          <figure><img src="img/fixed-1.webp" width="1200" height="676" alt="항목을 줄여 코드까지 모두 보이는 슬라이드"><figcaption>고친 뒤, 두 쪽으로 나눔</figcaption></figure>
+        </div>
+      </article>
+      <article class="one">
+        <p class="big num">1</p>
+        <div class="say"><h3>파일 하나로 전달합니다</h3><p>HTML에 그림과 스타일까지 넣어 받는 사람이 바로 엽니다.</p></div>
+      </article>
+      <article class="start">
+        <div class="say"><h3>시작이 막히지 않습니다</h3><p>없는 내장 테마를 받고, 덱마다 빈 포트를 골라 띄웁니다.</p></div>
+      </article>
+      <article class="clean">
+        <div class="say"><h3>서버가 남지 않습니다</h3><p>세션이 끝나면 그 세션이 띄운 서버도 꺼집니다.</p></div>
+      </article>
+    </div>
+  </section>
 
-    <i class="stop" id="check" style="--i:4"></i>
-    <section class="slide plum check">
-      <h2 data-h>Claude가 잘린 쪽을 찾습니다</h2>
-      <div class="proof" data-part="Check">
-        <figure class="before"><img src="img/over.webp" width="1200" height="676" alt="목록이 길어 아래쪽 코드가 잘린 슬라이드"><figcaption>고치기 전: 코드가 아래로 잘렸습니다</figcaption></figure>
-        <figure class="after"><img src="img/fixed-1.webp" width="1200" height="676" alt="항목을 여섯 개로 줄여 코드까지 보이는 슬라이드"><img src="img/fixed-2.webp" width="1200" height="676" alt="나머지 항목 여섯 개를 옮긴 다음 슬라이드"><figcaption>고친 뒤: 두 쪽으로 나눴습니다</figcaption></figure>
-      </div>
-      <p class="note" data-p>모든 쪽을 PNG로 뽑아 확인하라는 지침이 들어 있습니다. 위 세 장은 이 플러그인으로 뽑은 실제 이미지입니다.</p>
-    </section>
-
-    <i class="stop" id="themes" style="--i:5"></i>
-    <section class="slide paper themes">
-      <h2 data-h>테마는 이름만 적으면 됩니다</h2>
-      <div class="themer" data-part="Theme">
-        <img id="shot" src="img/bricks.webp" width="1400" height="789" alt="bricks 테마로 만든 반복문 슬라이드">
+  <section class="themes" id="themes">
+    <div class="wrap">
+      <div class="say">
+        <h2>테마는 이름만 적으면 됩니다</h2>
+        <p>내장 테마는 32종이고, 직접 만든 테마는 폴더 경로로 적습니다.</p>
         <div class="pick" id="pick" role="group" aria-label="테마 고르기">
-          <button type="button" aria-pressed="true">bricks</button>
+          <button type="button" aria-pressed="true">seriph</button>
+          <button type="button" aria-pressed="false">bricks</button>
           <button type="button" aria-pressed="false">dracula</button>
           <button type="button" aria-pressed="false">nord</button>
-          <button type="button" aria-pressed="false">seriph</button>
           <button type="button" aria-pressed="false">terminal</button>
         </div>
       </div>
-      <p class="note" data-p>내장 테마는 32종이고, 처음 쓸 때 한 번 내려받습니다. 직접 만든 테마는 폴더 경로로 적습니다.</p>
-    </section>
+      <figure>
+        <pre><code>---
+theme: <b id="name">seriph</b>
+---</code></pre>
+        <img id="shot" src="img/seriph.webp" width="1400" height="789" alt="seriph 테마로 만든 반복문 슬라이드">
+      </figure>
+    </div>
+  </section>
 
-    <i class="stop" id="export" style="--i:6"></i>
-    <section class="slide yellow export">
-      <h2 data-h>덱 옆에 바로 저장합니다</h2>
-      <ul class="formats" data-part="Formats">
-        <li><b>html</b><span>파일 하나로 열기</span></li>
-        <li><b>pdf</b><span>비밀번호 설정 가능</span></li>
-        <li><b>pptx</b><span>PowerPoint로 열기</span></li>
-        <li><b>png</b><span>쪽마다 이미지 한 장</span></li>
-        <li><b>md</b><span>이미지가 든 마크다운</span></li>
-      </ul>
-      <p class="note" data-p>직접 만든 HTML 파일과 이름이 같으면 덮어쓰기 전에 먼저 묻습니다.</p>
-    </section>
+  <section class="export wrap" id="export">
+    <h2>덱 옆에 다섯 형식으로 저장합니다</h2>
+    <dl>
+      <div><dt>HTML</dt><dd>파일 하나로 열기</dd></div>
+      <div><dt>PDF</dt><dd>비밀번호 설정 가능</dd></div>
+      <div><dt>PPTX</dt><dd>PowerPoint로 열기</dd></div>
+      <div><dt>PNG</dt><dd>쪽마다 이미지 한 장</dd></div>
+      <div><dt>MD</dt><dd>이미지가 든 마크다운</dd></div>
+    </dl>
+  </section>
 
-    <i class="stop" id="install" style="--i:7"></i>
-    <section class="slide plum install">
-      <h2 data-h>Claude Code에 두 줄을 입력하세요</h2>
-      <div class="cmds" data-part="Install">
+  <section class="install" id="install">
+    <div class="wrap">
+      <div class="say">
+        <h2>Claude Code에 두 줄을 입력하세요</h2>
+        <p>설치한 뒤 “이 md 슬라이드로 열어 줘”라고 말하면 됩니다.</p>
+      </div>
+      <div class="how">
         <div class="cmd"><code>/plugin marketplace add leekh4232/slidev-deck</code><button type="button" class="copy">복사</button></div>
         <div class="cmd"><code>/plugin install slidev-deck@slidev-deck</code><button type="button" class="copy">복사</button></div>
+        <dl>
+          <div><dt>먼저 필요한 것</dt><dd>Node.js 22.12 이상<br><code>npm install -g @slidev/cli @slidev/theme-default</code></dd></div>
+          <div><dt>HTML 외 형식</dt><dd><code>npm install -g playwright-chromium</code></dd></div>
+          <div><dt>쓸 수 있는 곳</dt><dd>데스크톱 앱과 CLI. 웹의 클라우드 세션에서는 미리보기를 볼 수 없습니다.</dd></div>
+        </dl>
       </div>
-      <p class="note" data-p>설치한 뒤 “이 md 슬라이드로 열어 줘”라고 말하면 됩니다.</p>
-      <dl class="needs">
-        <div><dt>먼저 필요한 것</dt><dd>Node.js 22.12 이상, <code>npm install -g @slidev/cli @slidev/theme-default</code></dd></div>
-        <div><dt>PDF, PPTX, PNG, md</dt><dd><code>npm install -g playwright-chromium</code></dd></div>
-        <div><dt>쓸 수 있는 곳</dt><dd>데스크톱 앱과 CLI. 웹의 클라우드 세션에서는 미리보기를 볼 수 없습니다.</dd></div>
-      </dl>
-      <footer>
-        <a href="https://github.com/leekh4232/slidev-deck">GitHub</a>
-        <a href="https://sli.dev">Slidev</a>
-        <a href="https://open-with-slidev.hossam.kr">VS Code용 확장</a>
-        <span>개인이 만든 MIT 라이선스 플러그인이며 Anthropic이나 Slidev의 공식 제품이 아닙니다.</span>
-      </footer>
-    </section>
-  </div>
+    </div>
+  </section>
 </main>
+
+<footer class="end">
+  <div class="wrap">
+    <p>개인이 만든 MIT 라이선스 플러그인이며 Anthropic이나 Slidev의 공식 제품이 아닙니다.</p>
+    <nav aria-label="바깥 링크">
+      <a href="https://github.com/leekh4232/slidev-deck">GitHub</a>
+      <a href="https://sli.dev">Slidev</a>
+      <a href="https://open-with-slidev.hossam.kr">VS Code용 확장</a>
+    </nav>
+  </div>
+</footer>
 <p class="visually-hidden" role="status" id="status"></p>
 <script src="script.js"></script>
 </body>
