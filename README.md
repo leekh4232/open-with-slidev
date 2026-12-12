@@ -201,6 +201,85 @@ AI 에이전트에게 "이 내용으로 Slidev 슬라이드를 만들어 줘"라
 - 확장과 에이전트는 이 컴퓨터 안(`127.0.0.1`)에서만 통신하고, 창마다 새로 만드는 토큰을 아는 요청만 받습니다.
 - 연결을 끊으려면 `claude mcp remove --scope user open-with-slidev` 또는 `codex mcp remove open-with-slidev`를 실행합니다.
 
+### 빈 폴더에서 시작하기
+
+빈 폴더에 아래 작업 지침을 넣어 두면, AI 에이전트가 테마 고르기부터 설치, 작성, 미리보기, 검수까지 차례로 진행합니다. 테마는 공개 저장소 [slidev-themes](https://github.com/leekh4232/slidev-themes)에서 고르고, 마음에 드는 것이 없으면 새로 만듭니다.
+
+1. 빈 폴더를 만들어 VS Code로 엽니다.
+2. 아래 내용을 폴더에 저장합니다. 파일 이름은 Claude Code면 `CLAUDE.md`, GitHub Copilot이나 Codex면 `AGENTS.md`입니다.
+3. 에이전트에게 "파이썬 딕셔너리를 소개하는 슬라이드를 만들어 줘"처럼 요청합니다.
+
+````md
+# 슬라이드 프로젝트 작업 지침
+
+이 폴더에서는 Slidev 슬라이드를 만듭니다. 미리보기와 내보내기는 VS Code 확장 Open with Slidev의 도구(`slidev_open`, `slidev_build`)로 하고, 셸에서 `npx slidev`를 실행하지 않습니다.
+
+도구가 보이지 않으면 사용자에게 알립니다. 확장 `leekh.open-with-slidev`를 설치하고 명령 팔레트에서 `Slidev: AI 에이전트 연결`을 실행한 뒤 새 대화를 시작하면 됩니다.
+
+## 1. 내용 확인
+
+요청에 주제나 원고가 없으면 먼저 묻습니다. 원고가 있으면 원고에 없는 사실을 지어내지 않습니다.
+
+## 2. 테마 선택
+
+1. `themes/` 안에 `package.json`이 든 테마 폴더가 있으면, 그 테마를 계속 쓸지 먼저 묻습니다.
+2. 없으면 https://raw.githubusercontent.com/leekh4232/slidev-themes/main/README.md 를 읽고, 표에 있는 테마를 모두 보여 줍니다. 테마마다 이름, 어울리는 덱, 미리보기 주소를 적습니다.
+3. 주제에 어울리는 테마 하나를 추천하고 사용자가 고르게 합니다. 선택지에는 항상 **새로 만들기**를 넣습니다.
+
+사용자가 고르기 전에는 설치하거나 슬라이드를 쓰지 않습니다.
+
+## 3. 테마 설치
+
+저장소가 공개되어 있어 GitHub 로그인이나 SSH 키가 필요 없습니다. 압축 파일을 받아 고른 테마만 `themes/`에 풉니다. `<테마>`를 고른 이름으로 바꿔 프로젝트 폴더에서 한 줄씩 실행합니다. Windows PowerShell에서는 `curl` 대신 `curl.exe`를 씁니다.
+
+```sh
+curl -fL -o slidev-themes.tar.gz https://codeload.github.com/leekh4232/slidev-themes/tar.gz/refs/heads/main
+mkdir themes
+tar -xzf slidev-themes.tar.gz -C themes --strip-components=1 slidev-themes-main/<테마> slidev-themes-main/LICENSE
+```
+
+`themes/<테마>/package.json`이 있는지 확인하고 `slidev-themes.tar.gz`를 지웁니다.
+
+### 새로 만들기를 고른 경우
+
+1. 용도, 분위기, 주요 색, 밝은 바탕인지 어두운 바탕인지, 새 테마 이름(영문 소문자)을 묻습니다.
+2. 원하는 모습에 가장 가까운 테마를 위 방법으로 받고, 폴더 이름을 `themes/<새 이름>`으로 바꿉니다. `package.json`의 `name`도 `slidev-theme-<새 이름>`으로 고칩니다.
+3. `styles/`의 색과 글꼴, `layouts/`의 표지와 본문 모양을 바꿉니다.
+4. 표지, 본문, 코드, 표가 한 쪽씩 든 `theme-sample.md`를 만들어 미리보기로 보여 주고, 사용자가 좋다고 할 때까지 고칩니다.
+
+## 4. 슬라이드 작성
+
+1. 먼저 테마의 사용법을 읽습니다. 저장소 테마는 `https://slidev-themes.hossam.kr/<테마>.html`에 있고, 새로 만든 테마는 바탕으로 삼은 테마의 사용법을 봅니다.
+2. 프로젝트 폴더에 `slides.md`를 만듭니다. 덱이 여럿이면 덱마다 파일 이름을 다르게 짓습니다.
+3. 쪽은 `---`로 나누고, 한 쪽에는 메시지 하나만 담습니다. 내용이 넘치면 글자를 줄이지 않고 쪽을 나눕니다.
+
+```md
+---
+theme: ./themes/<테마>
+title: 발표 제목
+layout: cover
+---
+
+# 발표 제목
+
+한 줄 소개
+
+---
+
+## 첫 번째 내용
+```
+
+## 5. 미리보기와 검수
+
+1. `slidev_open`으로 미리보기를 띄우고 주소를 알려 줍니다. 이후 수정은 화면에 바로 반영됩니다. 프런트매터의 `theme`를 바꿨을 때만 `restart`로 다시 띄웁니다.
+2. `slidev_build`를 `png` 형식으로 실행해 모든 쪽의 이미지를 봅니다. 넘치거나 잘린 쪽, 그려지지 않은 요소가 있으면 고치고 다시 확인합니다.
+3. 확인이 끝나면 이미지 폴더(`slides-png/`처럼 덱 이름 뒤에 `-png`가 붙은 폴더)를 지웁니다.
+
+## 6. 내보내기
+
+사용자가 파일을 원할 때만 `slidev_build`로 만듭니다. 서버 없이 열리는 한 파일은 `html`, 인쇄나 배포용은 `pdf`, PowerPoint는 `pptx`입니다.
+````
+
 ## 내장 테마
 
 아래 이름을 md 프런트매터에 쓰거나(`theme: terminal`), 설정 `openWithSlidev.defaultTheme` 드롭다운에서 고르면 됩니다. 프로젝트에 해당 패키지가 이미 설치돼 있으면 그것을 쓰고, 없으면 처음 한 번 내려받아 캐시에 둔 뒤 `--theme` 절대 경로로 넘깁니다.

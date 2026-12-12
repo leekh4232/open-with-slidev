@@ -4,10 +4,11 @@
 
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를, 버전은 [유의적 버전](https://semver.org/lang/ko/)을 따릅니다.
 
-## [미배포]
+## [0.14.0] - 2026-12-12
 
 ### 추가
 - **AI 에이전트가 이 확장을 도구로 씁니다.** Claude Code · GitHub Copilot · Codex에 Slidev 슬라이드를 만들어 달라고 하면, 에이전트가 셸에서 `npx slidev`를 실행하는 대신 확장의 도구로 미리보기를 띄우고(`slidev_open`), 쪽마다 이미지로 확인하고, 파일로 내보냅니다(`slidev_build`). 그 밖에 `slidev_list` · `slidev_stop` · `slidev_themes`가 있습니다. Copilot은 VS Code 1.101 이상에서 자동으로 연결됩니다. Claude Code와 Codex는 처음 한 번 뜨는 알림이나 새 명령 `Slidev: AI 에이전트 연결 (Claude Code · Codex)`으로 연결합니다.
+- README와 소개 페이지에 AI 에이전트용 작업 지침 샘플을 넣었습니다. 빈 폴더에 `CLAUDE.md`나 `AGENTS.md`로 저장하면, 에이전트가 slidev-themes 저장소의 테마를 고르게 하고(새로 만들기 포함) 로그인 없이 `themes/`에 설치한 뒤 슬라이드를 만듭니다.
 
 ### 변경
 - **여러 덱을 동시에 띄울 수 있습니다.** md 파일마다 포트를 하나씩 씁니다. 다른 md를 열어도 먼저 띄운 서버가 꺼지지 않고, `openWithSlidev.port`(기본 3030)부터 다음 빈 포트에 새로 뜹니다. 포트를 찾는 횟수 제한(3회)도 없앴습니다. 같은 파일을 다시 띄우면 쓰던 포트를 이어받습니다. 터미널 이름에 포트가 함께 보입니다(`Slidev: slides.md :3030`).

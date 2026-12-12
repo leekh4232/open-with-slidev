@@ -73,7 +73,12 @@ li { margin: 4px 0; }
 
 .cmd { display: flex; align-items: center; gap: 10px; background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin: 0 0 14px; }
 .cmd code { background: none; border: 0; padding: 0; white-space: nowrap; overflow-x: auto; }
-.cmd button { margin-left: auto; flex-shrink: 0; background: var(--surface-2); color: var(--fg); border: 1px solid var(--line); border-radius: 7px; padding: 4px 10px; font: inherit; font-size: 0.8rem; cursor: pointer; }
+.cmd button { margin-left: auto; flex-shrink: 0; }
+.cmd button, .guide button { background: var(--surface-2); color: var(--fg); border: 1px solid var(--line); border-radius: 7px; padding: 4px 10px; font: inherit; font-size: 0.8rem; cursor: pointer; }
+
+.guide { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.guide-head { display: flex; align-items: center; justify-content: space-between; background: var(--surface); border-bottom: 1px solid var(--line); padding: 8px 14px; font-size: 0.88rem; color: var(--muted); }
+.guide pre { margin: 0; border: 0; border-radius: 0; max-height: 480px; overflow: auto; white-space: pre-wrap; }
 
 footer { border-top: 1px solid var(--line); margin-top: 56px; padding: 24px 0 40px; color: var(--muted); font-size: 0.88rem; }
 footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; }
