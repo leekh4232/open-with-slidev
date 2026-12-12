@@ -4,6 +4,16 @@
 
 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를, 버전은 [유의적 버전](https://semver.org/lang/ko/)을 따릅니다.
 
+## [미배포]
+
+### 추가
+- AI 에이전트의 `slidev_list`에 `folder`를 주면 그 폴더의 md 파일도 찾습니다. `slidev_build`에는 사용자에게 확인한 뒤 덮어쓰는 `overwrite`가 생겼습니다.
+- VS Code 없이 쓰는 Claude Code 플러그인과 Codex 플러그인이 이 저장소에 들어왔습니다. 설치 방법은 [플러그인 안내](plugin/README.md)에 있습니다.
+
+### 변경
+- 확장의 MCP 서버가 두 플러그인과 같은 코드를 씁니다. 도구 이름과 등록해 둔 연결은 그대로입니다.
+- 소개 페이지가 VS Code 확장, Claude Code 플러그인, Codex 플러그인을 함께 안내합니다.
+
 ## [0.14.2] - 2026-12-13
 
 ### 수정

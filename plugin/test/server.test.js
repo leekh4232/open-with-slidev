@@ -28,6 +28,10 @@ const up = url => fetch(url).then(r => r.ok, () => false)
 const one = session(), two = session()
 after(async () => { await one.close(); await two.close(); fs.rmSync(tmp, { recursive: true, force: true }) })
 
+test('두 플러그인의 버전이 같음', () => {
+  assert.equal(require('../.claude-plugin/plugin.json').version, require('../.codex-plugin/plugin.json').version)
+})
+
 test('도구 목록과 잘못된 입력', async () => {
   assert.equal((await one.rpc('tools/list')).result.tools.length, 5)
   assert.match((await one.call('slidev_open', { file: 'a.md' })).error, /절대 경로/)
@@ -63,26 +67,26 @@ test('폴더에서 슬라이드 찾기', async () => {
 
 test('내보내기', async () => {
   for (const [format, out] of [['html', 'c.html'], ['pdf', 'c.pdf'], ['png', 'c-png'], ['pptx', 'c.pptx'], ['md', 'c-md/c.md']]) {
-    const r = await one.call('slidev_export', { file: c, format })
+    const r = await one.call('slidev_build', { file: c, format })
     assert.ok(!r.error, r.error)
-    assert.equal(r.created, path.join(path.dirname(c), out))
-    assert.ok(fs.existsSync(r.created))
+    assert.deepEqual(r.created, [path.join(path.dirname(c), out)])
+    assert.ok(fs.existsSync(r.created[0]))
   }
   assert.match(fs.readFileSync(path.join(path.dirname(c), 'c.html'), 'utf8'), /컴포넌트 확인/)
-  const r = await one.call('slidev_export', { file: a, format: 'pdf', password: '1234' })
+  const r = await one.call('slidev_build', { file: a, format: 'pdf', password: '1234' })
   assert.ok(!r.error, r.error)
-  assert.ok(fs.readFileSync(r.created).includes('/Encrypt'))
+  assert.ok(fs.readFileSync(r.created[0]).includes('/Encrypt'))
   deck('b.html', '<p>직접 만든 파일</p>')
-  assert.match((await one.call('slidev_export', { file: b, format: 'html' })).error, /덮어써도/)
+  assert.match((await one.call('slidev_build', { file: b, format: 'html' })).error, /덮어써도/)
 })
 
 test('자모로 나뉜 한글 폴더(macOS)에서도 HTML 을 만듦', async () => {
   const f = path.join(tmp, '보고서'.normalize('NFD'), 'n.md')
   fs.mkdirSync(path.dirname(f)); fs.writeFileSync(f, '---\ntitle: n\n---\n\n# 제목 n\n')
   for (const file of process.platform === 'darwin' ? [f, f.normalize('NFC')] : [f]) {
-    const r = await one.call('slidev_export', { file, format: 'html' })
+    const r = await one.call('slidev_build', { file, format: 'html' })
     assert.ok(!r.error, r.error)
-    assert.ok(fs.existsSync(r.created))
+    assert.ok(fs.existsSync(r.created[0]))
   }
 })
 

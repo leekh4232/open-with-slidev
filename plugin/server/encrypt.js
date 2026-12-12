@@ -1,7 +1,7 @@
-// Slidev Deck — PDF 비밀번호 설정기.
-// export.js 가 `node encrypt.js <base64url JSON>` 로 돌린다. info = { pkgDir, input, output }. 비밀번호는 환경 변수 OWS_PDF_PASSWORD (프로세스 목록에 보이지 않게).
+// Open with Slidev — PDF 비밀번호 설정기.
+// VS Code 확장(extension.js · cli.js)과 플러그인(export.js)이 `node encrypt.js <base64url JSON>` 로 돌린다. info = { pkgDir, input, output }. 비밀번호는 환경 변수 OWS_PDF_PASSWORD (프로세스 목록에 보이지 않게).
 // qpdf-wasm(@neslinesli93/qpdf-wasm)를 별도 프로세스에서 돌려 input PDF 를 AES-256 으로 암호화한다.
-// qpdf 는 깨진 입력을 만나면 process.exit() 로 프로세스를 끝내기도 해서, MCP 서버가 아니라 이 자식 프로세스에서 돌린다.
+// qpdf 는 깨진 입력을 만나면 process.exit() 로 프로세스를 끝내기도 해서, 확장 호스트나 MCP 서버가 아니라 이 자식 프로세스에서 돌린다.
 // 성공하면 output 에 암호화된 PDF 를 쓰고 "DONE" 을 찍고 0 으로, 아니면 1 로 끝낸다.
 const fs = require('fs')
 const path = require('path')

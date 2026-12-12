@@ -10,6 +10,14 @@
 
 🌐 **소개 페이지 · [open-with-slidev.hossam.kr](https://open-with-slidev.hossam.kr/)**
 
+| 쓰는 프로그램 | 설치할 것 | 안내 |
+|:--|:--|:--|
+| VS Code | 확장 `leekh.open-with-slidev` | 이 문서 |
+| Claude Code | 플러그인 `open-with-slidev-for-claude` | [플러그인 안내](https://github.com/leekh4232/open-with-slidev/blob/main/plugin/README.md) |
+| Codex | 플러그인 `open-with-slidev-for-codex` | [플러그인 안내](https://github.com/leekh4232/open-with-slidev/blob/main/plugin/README.md) |
+
+아래는 VS Code 확장 설명입니다. 두 플러그인은 VS Code 없이 동작합니다. 확장의 AI 에이전트 연결과 플러그인을 함께 켜면 같은 도구가 두 벌 보이므로 한쪽만 쓰세요.
+
 마크다운 파일을 우클릭하고 **Open with Slidev** 를 누르면 그 파일이 [Slidev](https://sli.dev) 슬라이드로 열립니다. 터미널을 열고, 프로젝트 폴더로 이동하고, 명령을 입력하는 과정이 메뉴 하나로 줄어듭니다. **Present to Tablets** 를 누르면 청중과 발표자가 같은 Wi-Fi의 태블릿으로 접속하고, 발표자가 쪽을 넘기면 청중 화면도 함께 넘어갑니다. **Build with Slidev** 하위 메뉴에서는 슬라이드를 HTML 파일 하나, PDF, PPTX, PNG, Markdown으로 내보냅니다. 같은 빌드를 VS Code 없이 터미널에서 실행하는 명령줄(`cli.js`)도 들어 있습니다. Claude Code · GitHub Copilot · Codex 같은 **AI 에이전트**는 이 기능들을 도구로 불러 슬라이드를 만들고 미리보기까지 띄웁니다.
 
 ## 할 수 있는 것
@@ -33,7 +41,7 @@
 
 ## 준비물
 
-Node.js 18 이상과 전역 Slidev가 필요합니다. **확장을 설치한 뒤 터미널에서 Slidev를 직접 한 번 설치하세요.**
+Node.js 18 이상(최신 Slidev는 22.12 이상)과 전역 Slidev가 필요합니다. **확장을 설치한 뒤 터미널에서 Slidev를 직접 한 번 설치하세요.**
 
 ```sh
 npm install -g @slidev/cli @slidev/theme-default
@@ -192,9 +200,9 @@ AI 에이전트에게 "이 내용으로 Slidev 슬라이드를 만들어 줘"라
 | 도구 | 하는 일 |
 |:--|:--|
 | `slidev_open` | md를 미리보기로 띄우고 주소를 돌려줍니다. 이미 떠 있으면 그 주소를 돌려줍니다. 프런트매터의 `theme`를 바꾼 뒤에는 `restart`로 다시 띄웁니다. |
-| `slidev_list` | 지금 떠 있는 미리보기의 파일 · 주소 · 포트를 보여 줍니다. |
+| `slidev_list` | 지금 떠 있는 미리보기의 파일 · 주소 · 포트를 보여 줍니다. `folder`를 주면 그 폴더의 md 파일도 찾습니다. |
 | `slidev_stop` | 미리보기 하나를 끕니다. |
-| `slidev_build` | HTML · PDF · PPTX · PNG · Markdown으로 내보냅니다. 에이전트는 PNG로 쪽마다 넘침이나 깨짐을 확인합니다. |
+| `slidev_build` | HTML · PDF · PPTX · PNG · Markdown으로 내보냅니다. 에이전트는 PNG로 쪽마다 넘침이나 깨짐을 확인합니다. Slidev로 만들지 않은 결과물은 사용자에게 확인한 뒤 `overwrite`로 덮어씁니다. |
 | `slidev_themes` | 이름만으로 쓸 수 있는 내장 테마를 보여 줍니다. |
 
 - 미리보기 도구는 VS Code 창이 열려 있어야 합니다. 창이 여럿이면 그 파일이 든 폴더를 연 창에 띄웁니다. `slidev_build`와 `slidev_themes`는 VS Code 없이도 됩니다.
@@ -205,16 +213,16 @@ AI 에이전트에게 "이 내용으로 Slidev 슬라이드를 만들어 줘"라
 
 빈 폴더에 아래 작업 지침을 넣어 두면, AI 에이전트가 테마 고르기부터 설치, 작성, 미리보기, 검수까지 차례로 진행합니다. 테마는 공개 저장소 [slidev-themes](https://github.com/leekh4232/slidev-themes)에서 고르고, 마음에 드는 것이 없으면 새로 만듭니다.
 
-1. 빈 폴더를 만들어 VS Code로 엽니다.
+1. 빈 폴더를 만들어 VS Code나 쓰는 에이전트로 엽니다.
 2. 아래 내용을 폴더에 저장합니다. 파일 이름은 Claude Code면 `CLAUDE.md`, GitHub Copilot이나 Codex면 `AGENTS.md`입니다.
 3. 에이전트에게 "파이썬 딕셔너리를 소개하는 슬라이드를 만들어 줘"처럼 요청합니다.
 
 ````md
 # 슬라이드 프로젝트 작업 지침
 
-이 폴더에서는 Slidev 슬라이드를 만듭니다. 미리보기와 내보내기는 VS Code 확장 Open with Slidev의 도구(`slidev_open`, `slidev_build`)로 하고, 셸에서 `npx slidev`를 실행하지 않습니다.
+이 폴더에서는 Slidev 슬라이드를 만듭니다. 미리보기와 내보내기는 Open with Slidev의 도구(`slidev_open`, `slidev_build`)로 하고, 셸에서 `npx slidev`를 실행하지 않습니다.
 
-도구가 보이지 않으면 사용자에게 알립니다. 확장 `leekh.open-with-slidev`를 설치하고 명령 팔레트에서 `Slidev: AI 에이전트 연결`을 실행한 뒤 새 대화를 시작하면 됩니다.
+도구가 보이지 않으면 사용자에게 알립니다. https://open-with-slidev.hossam.kr/#install 을 보고 쓰는 프로그램에 맞게 설치한 뒤 새 대화를 시작하면 됩니다.
 
 ## 1. 내용 확인
 
@@ -353,9 +361,9 @@ sidebar: true      # 생략하면 켬
 6. 루트에서 `command`(`${slidev}`는 3번의 실행 파일, `${file}`은 상대 경로)에 `--port`, `--open`(브라우저 모드), `--remote <비밀번호>`(태블릿 발표), `--theme`(필요할 때), `extraArgs`를 붙여 터미널에서 실행합니다. 터미널에는 확장에 든 실행기(`node launch.js …`) 한 줄만 보내고, 실행기가 배너를 찍은 뒤 그 명령을 같은 터미널에서 돌립니다.
 7. 서버가 HTTP 응답을 줄 때까지(최대 5분) 경과 시간 알림을 보여 준 뒤 미리보기와 발표자 모드를 엽니다. 태블릿 발표는 미리보기 대신 청중용 · 발표자용 접속 주소와 QR 코드를 보여 주는 패널을 엽니다. 서버가 뜨기 전에 Slidev 명령이 끝나면(테마 설치 실패, 문법 오류 등) 기다리지 않고 종료 코드와 함께 바로 알립니다(터미널 셸 통합이 켜진 경우).
 
-**Build with Slidev**는 1 ~ 3, 5번까지 같고, 그 뒤 확장에 든 빌더(`node build.js …`)를 루트에서 실행합니다. 빌더는 3번에서 정한 Slidev로 해시 라우팅(`#/2`)과 코드 분할 없이 빌드하면서 이미지 등 자원을 모두 data URI로 넣고, JS와 CSS를 `index.html` 안으로 옮긴 뒤 md 옆 `<이름>.html`로 복사합니다. 그 Slidev의 `@slidev/cli` 패키지 폴더는 환경 변수 `SLIDEV_CLI_PATH`로 넘기므로, 테마가 Slidev에 든 패키지(예: 코드 문법 파일)를 찾을 때 이 경로를 쓸 수 있습니다. PDF · PPTX · PNG · Markdown은 3번 뒤 `playwright-chromium`을 준비하고(프로젝트 → 전역 순으로 찾고, 없으면 직접 설치하라고 안내), 5번으로 정한 테마를 `--theme`로 넘겨 루트에서 `node <slidev.mjs> export …`를 실행합니다.
+**Build with Slidev**는 1 ~ 3, 5번까지 같고, 그 뒤 확장에 든 빌더(`node plugin/server/build-html.js …`)를 루트에서 실행합니다. 빌더는 3번에서 정한 Slidev로 해시 라우팅(`#/2`)과 코드 분할 없이 빌드하면서 이미지 등 자원을 모두 data URI로 넣고, JS와 CSS를 `index.html` 안으로 옮긴 뒤 md 옆 `<이름>.html`로 복사합니다. 그 Slidev의 `@slidev/cli` 패키지 폴더는 환경 변수 `SLIDEV_CLI_PATH`로 넘기므로, 테마가 Slidev에 든 패키지(예: 코드 문법 파일)를 찾을 때 이 경로를 쓸 수 있습니다. PDF · PPTX · PNG · Markdown은 3번 뒤 `playwright-chromium`을 준비하고(프로젝트 → 전역 순으로 찾고, 없으면 직접 설치하라고 안내), 5번으로 정한 테마를 `--theme`로 넘겨 루트에서 `node <slidev.mjs> export …`를 실행합니다.
 
-**명령줄**(`node cli.js build …`)은 같은 순서를 VS Code 없이 밟습니다. 1번의 `filePatterns` 검사와 저장은 하지 않고, 워크스페이스 폴더 대신 md 위쪽의 가장 가까운 `.vscode/settings.json`이 있는 폴더를 씁니다. 설정은 `settings.json` 파일에서 직접 읽으며, 찾은 Slidev 경로를 설정에 기록하지 않습니다. Slidev나 Playwright가 없으면 설치 명령을 표준 오류에 찍고 끝납니다. 테마 캐시와 qpdf는 확장과 같은 폴더를 쓰고, 빌더(`build.js`) · `slidev export` · 암호화(`encrypt.js`)도 확장과 같은 것을 실행합니다.
+**명령줄**(`node cli.js build …`)은 같은 순서를 VS Code 없이 밟습니다. 1번의 `filePatterns` 검사와 저장은 하지 않고, 워크스페이스 폴더 대신 md 위쪽의 가장 가까운 `.vscode/settings.json`이 있는 폴더를 씁니다. 설정은 `settings.json` 파일에서 직접 읽으며, 찾은 Slidev 경로를 설정에 기록하지 않습니다. Slidev나 Playwright가 없으면 설치 명령을 표준 오류에 찍고 끝납니다. 테마 캐시와 qpdf는 확장과 같은 폴더를 쓰고, 빌더(`build-html.js`) · `slidev export` · 암호화(`encrypt.js`)도 확장과 같은 것을 실행합니다.
 
 ## 설치
 
@@ -369,7 +377,9 @@ code --install-extension open-with-slidev-<버전>.vsix
 
 ## 개발
 
-빌드 도구 없이 순수 JavaScript로 되어 있습니다. 파일은 `package.json`(메뉴·설정 정의), `extension.js`(동작), `build.js`(HTML 한 파일 빌더, 다른 형식은 `slidev export`를 그대로 씁니다), `cli.js`(명령줄 빌드, `extension.js`의 함수를 불러 씁니다), `mcp.js`(AI 에이전트용 MCP 서버, 미리보기는 VS Code 창의 확장에 맡기고 빌드는 `cli.js`로 합니다), `vite-cache.js`(동시에 띄운 덱의 Vite 캐시를 나누는 보정), `glob-fix.js`(경로에 대괄호가 있을 때 Slidev가 컴포넌트를 찾게 하는 보정), `themes.json`(내장 테마 목록), `docs/`(소개 페이지, GitHub Pages로 게시)입니다. `hossam` 테마는 별도 저장소 [slidev-themes](https://github.com/leekh4232/slidev-themes)에 있습니다.
+빌드 도구 없이 순수 JavaScript로 되어 있습니다. 파일은 `package.json`(메뉴·설정 정의), `extension.js`(동작), `cli.js`(명령줄 빌드, `extension.js`의 함수를 불러 씁니다), `mcp.js`(AI 에이전트용 MCP 서버의 VS Code 연결부, 미리보기는 VS Code 창의 확장에 맡기고 빌드는 `cli.js`로 합니다), `plugin/`(Claude Code · Codex 플러그인), `docs/`(소개 페이지, GitHub Pages로 게시)입니다. `hossam` 테마는 별도 저장소 [slidev-themes](https://github.com/leekh4232/slidev-themes)에 있습니다.
+
+확장과 두 플러그인은 `plugin/server/`의 코드를 함께 씁니다. `mcp-core.js`(MCP 통신과 도구 정의), `build-html.js`(HTML 한 파일 빌더, 다른 형식은 `slidev export`를 그대로 씁니다), `encrypt.js`(PDF 비밀번호), `vite-cache.js`(동시에 띄운 덱의 Vite 캐시를 나누는 보정), `glob-fix.js`(경로에 대괄호가 있을 때 Slidev가 컴포넌트를 찾게 하는 보정), `themes.json`(내장 테마 목록)입니다.
 
 ```bash
 npm install                                   # 패키징 도구(@vscode/vsce) 설치

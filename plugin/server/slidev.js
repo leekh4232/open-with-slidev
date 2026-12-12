@@ -1,5 +1,5 @@
 // Slidev 찾기 · 테마 준비 · 설정. 미리보기(preview.js)와 내보내기(export.js)가 함께 씀
-// 프로젝트 · Slidev · 테마를 찾는 함수는 open-with-slidev 0.14.1 의 extension.js 에서 가져옴. 한쪽을 고치면 다른 쪽도 확인할 것
+// 프로젝트 · Slidev · 테마를 찾는 함수는 저장소 루트의 extension.js 와 같은 규칙임. 한쪽을 고치면 다른 쪽도 확인할 것
 const path = require('path')
 const fs = require('fs')
 const os = require('os')
@@ -12,7 +12,7 @@ class ToolError extends Error {}
 
 // 플러그인 설정값이 비면 "${user_config.…}" 글자가 그대로 올 수 있어 빈 값으로 봄
 const env = name => { const v = (process.env[name] || '').trim(); return v.startsWith('${') ? '' : v }
-const DATA = env('SLIDEV_DATA') || path.join(os.homedir(), '.open-with-slidev-for-claude')
+const DATA = env('SLIDEV_DATA') || path.join(os.homedir(), '.open-with-slidev')
 const START_PORT = Number(env('SLIDEV_PORT')) || 3130
 const DEFAULT_THEME = env('SLIDEV_DEFAULT_THEME')
 const THEMES_DIR = path.join(DATA, 'themes')
@@ -140,7 +140,7 @@ async function npmInstall(what, dir, pkgs) {
   while (!claim('npm')) await new Promise(r => setTimeout(r, 500))
   try {
     fs.mkdirSync(dir, { recursive: true })
-    if (!fs.existsSync(path.join(dir, 'package.json'))) fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'open-with-slidev-for-claude-cache', private: true }, null, 2))
+    if (!fs.existsSync(path.join(dir, 'package.json'))) fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'open-with-slidev-cache', private: true }, null, 2))
     // legacy-peer-deps: 테마의 peer(@slidev/cli 등)를 끌어오지 않게. fetch-*: 느린 회선에서 끊기지 않게. ignore-scripts: 받은 패키지가 설치 중에 명령을 실행하지 못하게
     await run(what, `npm install --save-exact --ignore-scripts --legacy-peer-deps --no-audit --no-fund --no-progress --fetch-retries=5 --fetch-timeout=600000 ${pkgs.map(p => `"${p}"`).join(' ')}`, [], { cwd: dir, shell: true })
   } finally { release('npm') }

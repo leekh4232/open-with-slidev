@@ -37,7 +37,7 @@ process.on('SIGINT', () => { /* Ctrl+C reaches Slidev too; exit with its code be
 // vite-cache.js is always preloaded: it keeps the Vite caches of decks running at the same time apart.
 const env = { ...process.env, OWS_PORT: String(info.port) }
 const preload = ['vite-cache.js', ...(/[[\]]/.test(info.root + info.file + info.command) ? ['glob-fix.js'] : [])]
-env.NODE_OPTIONS = [env.NODE_OPTIONS, ...preload.map(f => `--require "${path.join(__dirname, f).replace(/\\/g, '/')}"`)].filter(Boolean).join(' ')
+env.NODE_OPTIONS = [env.NODE_OPTIONS, ...preload.map(f => `--require "${path.join(__dirname, 'plugin', 'server', f).replace(/\\/g, '/')}"`)].filter(Boolean).join(' ')
 const child = spawn(info.command, { cwd: info.root, shell: true, stdio: 'inherit', env })
 child.on('error', e => { console.error(`\n  ${red('✖')} Could not start Slidev: ${e.message}`); process.exit(1) })
 child.on('exit', (code, signal) => {

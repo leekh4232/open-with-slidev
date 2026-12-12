@@ -26,7 +26,7 @@ function fake(on: any, { app = true, taken = false } = {}) {
     if (e.tool === 'slidev_open') { open = [{ file: args.file, url: 'http://localhost:3130/', ready: true }]; return ok({ file: args.file, url: 'http://localhost:3130/', port: 3130 }) }
     if (e.tool === 'slidev_stop') { open = []; return ok({ stopped: args.file }) }
     if (taken && !args.overwrite) return no('확인한 뒤 overwrite: true 로 부르세요.')
-    return ok({ created: args.file.replace('.md', `.${args.format}`) })
+    return ok({ created: [args.file.replace('.md', `.${args.format}`)] })
   })
   return calls
 }

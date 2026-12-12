@@ -1,5 +1,18 @@
 # 변경 기록
 
+## [0.2.0] - 2026-12-13
+
+### 추가
+
+- Codex 플러그인 `open-with-slidev-for-codex`. Claude Code 플러그인과 같은 서버를 씀
+- 내보내기 형식 `all`(HTML + PDF)
+
+### 변경
+
+- 저장소를 https://github.com/leekh4232/open-with-slidev 로 합침. 이전 주소로 설치했다면 지우고 `open-with-slidev-for-claude@open-with-slidev`로 다시 설치해야 함
+- MCP 서버를 VS Code 확장과 함께 씀. 내보내기 도구 이름이 `slidev_export`에서 `slidev_build`로 바뀌고, 결과의 `created`가 경로 목록이 됨
+- 소개 페이지 주소: https://open-with-slidev.hossam.kr
+
 ## [0.1.3] - 2026-12-13
 
 ### 변경

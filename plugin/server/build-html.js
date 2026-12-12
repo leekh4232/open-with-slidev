@@ -1,6 +1,6 @@
-// Slidev Deck — single-file HTML builder.
-// export.js runs `node build-html.js <base64url JSON>` with cwd = project root. It loads the @slidev/cli package export.js
-// resolved for this project (info.slidevPath: the project's node_modules/@slidev/cli, else the global install), builds the deck with hash routing, no code splitting and every asset inlined, then moves the JS and CSS into index.html
+// Build with Slidev — single-file HTML builder.
+// The VS Code extension (extension.js, cli.js) and the plugins (export.js) run `node build-html.js <base64url JSON>` with cwd = project root.
+// It loads the @slidev/cli package the caller resolved for this project (info.slidevPath: the project's node_modules/@slidev/cli, else the global install), builds the deck with hash routing, no code splitting and every asset inlined, then moves the JS and CSS into index.html
 // and copies that one file to info.out. The result opens by double-click (file://), no server needed.
 // Exits 0 on success, 1 on failure. Prints "SKIPPED <file>" lines for build outputs that could not be inlined (public/ files).
 const path = require('path')
@@ -9,15 +9,18 @@ const os = require('os')
 const { pathToFileURL } = require('url')
 
 const info = JSON.parse(Buffer.from(process.argv[2] || '', 'base64url').toString('utf8'))
+// macOS opens a Korean folder by either Unicode form, but Vite compares the entry with the name on disk: an NFC path to an
+// NFD folder fails with 'RolldownError: The "fileName" ...'. Only the folder is resolved, so a symlinked .md keeps its own folder.
+if (process.platform === 'darwin') info.entry = path.join(fs.realpathSync.native(path.dirname(info.entry)), path.basename(info.entry))
 // Before Slidev is imported: without this, components are not found when the path has brackets ("[01] course").
 if (/[[\]]/.test(info.entry + (info.theme || ''))) require('./glob-fix.js')
 // Themes that load grammar files from Slidev's dependencies (hossam's setup/shiki.ts) cannot resolve them from this
-// script's folder (the plugin ships without node_modules), so tell them where the @slidev/cli package is.
+// script's folder (the extension and the plugins ship without node_modules), so tell them where the @slidev/cli package is.
 if (info.slidevPath) process.env.SLIDEV_CLI_PATH = info.slidevPath
 
 /** Vite plugin: one JS chunk and one CSS file, inlined into index.html. */
 const singleFile = {
-  name: 'open-with-slidev-for-claude:single-file',
+  name: 'open-with-slidev:single-file',
   enforce: 'post',
   // Slidev splits chunks with manualChunks; turn splitting off so dynamic imports land in the one chunk.
   outputOptions(o) {
@@ -71,7 +74,7 @@ const singleFile = {
  *  brackets into those globs, the build reads them as a character class, and the theme's styles and layers are left out.
  *  Escape the brackets in the proxy's glob strings. (The dev server and `slidev export` match them literally already.) */
 const escapeGlobs = {
-  name: 'open-with-slidev-for-claude:escape-globs',
+  name: 'open-with-slidev:escape-globs',
   enforce: 'pre',
   transform(code, id) {
     if (!id.includes('/.slidev/virtual/import-glob.')) return null

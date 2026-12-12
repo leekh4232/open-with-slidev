@@ -1,7 +1,7 @@
 // Open with Slidev — 명령줄 빌드. 확장의 Build with Slidev 를 VS Code 없이 돌린다 (스크립트 · AI 에이전트용).
 //   node cli.js build slides.md                       HTML 한 파일 + PDF
 //   node cli.js build a.md b.md --format pdf --password=1234
-// 확장과 같은 Slidev(프로젝트 → 전역) · 테마 캐시 · build.js · encrypt.js 를 쓰므로 결과 파일은 우클릭 빌드와 같다.
+// 확장과 같은 Slidev(프로젝트 → 전역) · 테마 캐시 · plugin/server 의 build-html.js · encrypt.js 를 쓰므로 결과 파일은 우클릭 빌드와 같다.
 // 결과 경로는 표준 출력에 한 줄씩, 진행 로그는 표준 오류로 낸다. 하나라도 실패하면 1, 명령을 잘못 쓰면 2 로 끝난다.
 const path = require('path')
 const fs = require('fs')
@@ -205,7 +205,7 @@ async function buildFile(file, options) {
       log(`📝 ${file} → ${outFile}`)
       const token = Buffer.from(JSON.stringify({ entry: file, root, out: outFile, theme: themeArg, slidevPath: pkg }), 'utf8').toString('base64url')
       const skipped = []
-      await must('HTML 빌드에 실패했습니다', `node "${path.join(__dirname, 'build.js')}" ${token}`, root, {}, l => { if (l.startsWith('SKIPPED ')) skipped.push(l.slice(8)) })
+      await must('HTML 빌드에 실패했습니다', `node "${path.join(__dirname, 'plugin', 'server', 'build-html.js')}" ${token}`, root, {}, l => { if (l.startsWith('SKIPPED ')) skipped.push(l.slice(8)) })
       if (skipped.length) log(`⚠️ public 폴더 파일 ${skipped.length}개는 넣지 못했습니다 (위의 SKIPPED)`)
       made.push(outFile)
       continue
@@ -228,7 +228,7 @@ async function buildFile(file, options) {
           if (!qpdf) throw new Error('PDF 비밀번호 도구(qpdf)를 내려받지 못했습니다')
         }
         const token = Buffer.from(JSON.stringify({ pkgDir: qpdf, input: outPath, output: outPath }), 'utf8').toString('base64url')
-        await must('PDF 비밀번호 설정에 실패했습니다', `node "${path.join(__dirname, 'encrypt.js')}" ${token}`, root, { OWS_PDF_PASSWORD: password })
+        await must('PDF 비밀번호 설정에 실패했습니다', `node "${path.join(__dirname, 'plugin', 'server', 'encrypt.js')}" ${token}`, root, { OWS_PDF_PASSWORD: password })
         plainPdf = null
       } catch (e) {
         dropPlainPdf()

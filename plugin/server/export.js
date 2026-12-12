@@ -10,7 +10,6 @@ const QPDF = '@neslinesli93/qpdf-wasm'
 const QPDF_VERSION = '0.3.1'
 
 async function exportDeck(file, format, { password, overwrite } = {}) {
-  if (password && format !== 'pdf') throw new s.ToolError('password 는 format 이 pdf 일 때만 씁니다.')
   const root = s.findRoot(file)
   const pkg = await s.findSlidev(root)
 

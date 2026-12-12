@@ -4,7 +4,7 @@
 //       쓰는 Slidev: 프로젝트(루트 위쪽 node_modules/@slidev/cli)에 있으면 그것(버전을 고정한 저장소 존중), 없으면 전역 설치(npm -g).
 //       전역도 없으면 `npm install -g @slidev/cli @slidev/theme-default` 를 터미널에서 직접 실행하라고 알림으로 안내한다(자동 설치는 권한 오류가 날 수 있어 하지 않는다).
 //       찾은 패키지 폴더를 설정 openWithSlidev.slidevPath 에 기록해 그 뒤로는 실행·빌드에 바로 쓴다. 저장소마다 node_modules 를 만들지 않는다.
-//       내장 테마(themes.json): 프런트매터 theme 이름이나 defaultTheme 설정이 목록에 있으면 캐시 폴더에 npm 으로 내려받아 --theme 절대 경로로 넘긴다.
+//       내장 테마(plugin/server/themes.json): 프런트매터 theme 이름이나 defaultTheme 설정이 목록에 있으면 캐시 폴더에 npm 으로 내려받아 --theme 절대 경로로 넘긴다.
 //       프런트매터 theme 가 경로(./hossam 등)면 손대지 않고 Slidev 가 그대로 읽는다.
 //       서버가 응답하면 설정에 따라 외부 브라우저(--open) 또는 VS Code Simple Browser 에 띄우고, 발표자 모드도 열 수 있다.
 //       md 파일 하나가 서버 하나, 포트 하나를 쓴다: 다른 파일을 열면 다음 빈 포트에 따로 띄우고, 같은 파일은 띄워 둔 서버를 다시 쓴다 (onRerun 설정대로).
@@ -17,8 +17,9 @@ const os = require('os')
 const crypto = require('crypto')
 const { exec, spawn } = require('child_process')
 
-// 내장 테마 카탈로그 (themes.json): 공식 갤러리 + 추천. 이름만으로 쓸 수 있고, 처음 쓸 때 캐시 폴더에 npm 으로 내려받는다.
-const CATALOG = require('./themes.json')
+// 내장 테마 카탈로그 (plugin/server/themes.json): 공식 갤러리 + 추천. 이름만으로 쓸 수 있고, 처음 쓸 때 캐시 폴더에 npm 으로 내려받는다.
+const SHARED = path.join(__dirname, 'plugin', 'server')   // Claude Code · Codex 플러그인과 함께 쓰는 코드
+const CATALOG = require('./plugin/server/themes.json')
 const BY_ID = new Map(CATALOG.map(t => [t.id, t]))
 const BY_PKG = new Map(CATALOG.map(t => [t.pkg, t]))
 
@@ -233,7 +234,7 @@ const EXPORTS = {
 }
 /** root 에서 돌릴 `slidev export` 명령. 덱이나 테마 경로에 대괄호가 있으면 glob-fix.js 를 먼저 읽혀 컴포넌트를 찾게 한다. */
 function exportCommand(pkg, root, file, format, outPath, themeArg) {
-  const fix = /[[\]]/.test(file + (themeArg || '')) ? `-r "${path.join(__dirname, 'glob-fix.js')}" ` : ''
+  const fix = /[[\]]/.test(file + (themeArg || '')) ? `-r "${path.join(SHARED, 'glob-fix.js')}" ` : ''
   return `node ${fix}"${slidevBin(pkg)}" export "${path.relative(root, file)}" --format ${format} --output "${outPath}"${themeArg ? ` --theme "${themeArg}"` : ''}`
 }
 /** 같은 이름의 html 이 이미 있고 Slidev 로 만든 것이 아닌가 (덮어쓰기 전에 확인할 대상). */
@@ -731,9 +732,9 @@ ${others ? `<li>접속이 안 되면 다른 주소를 시도하세요: ${others}
     child.on('close', code => done(ctoken.isCancellationRequested ? 'cancelled' : code === 0))
   }))
 
-  /** md 옆에 같은 이름의 .html 한 파일로 빌드한다 (build.js: JS·CSS·이미지를 모두 넣고 해시 라우팅이라 더블클릭으로 열린다). */
-  const builder = path.join(context.extensionPath, 'build.js')
-  const encrypter = path.join(context.extensionPath, 'encrypt.js')   // PDF 비밀번호 설정기
+  /** md 옆에 같은 이름의 .html 한 파일로 빌드한다 (build-html.js: JS·CSS·이미지를 모두 넣고 해시 라우팅이라 더블클릭으로 열린다). */
+  const builder = path.join(SHARED, 'build-html.js')
+  const encrypter = path.join(SHARED, 'encrypt.js')   // PDF 비밀번호 설정기
   const building = new Set()   // 빌드·내보내기 중인 "파일 경로|형식"
   /** 빌드·내보내기 함수의 공통 반환값: 결과 파일 경로(성공) · false(실패) · 'cancelled'(취소, 여러 파일 처리를 멈춘다) · undefined(건너뜀).
    *  opts.quiet 면 성공 알림을 생략한다 (일괄 빌드가 끝에 한 번 알린다). opts.batch 가 있으면("2/5") 여러 파일 중 하나로 돌고 있는 것: 알림 제목에 번호를 붙이고, 파일마다 뜨던 결과·실패 알림은 생략한다 (끝에 한 번 알린다). */

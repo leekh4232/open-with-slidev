@@ -13,3 +13,7 @@ docs/**
 CLAUDE.md
 .claude/**
 .impeccable/**
+plugin/**
+!plugin/server/**
+.agents/**
+.claude-plugin/**
