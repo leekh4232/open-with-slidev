@@ -6,7 +6,16 @@
 
 ## [미배포]
 
+### 추가
+- **AI 에이전트가 이 확장을 도구로 씁니다.** Claude Code · GitHub Copilot · Codex에 Slidev 슬라이드를 만들어 달라고 하면, 에이전트가 셸에서 `npx slidev`를 실행하는 대신 확장의 도구로 미리보기를 띄우고(`slidev_open`), 쪽마다 이미지로 확인하고, 파일로 내보냅니다(`slidev_build`). 그 밖에 `slidev_list` · `slidev_stop` · `slidev_themes`가 있습니다. Copilot은 VS Code 1.101 이상에서 자동으로 연결됩니다. Claude Code와 Codex는 처음 한 번 뜨는 알림이나 새 명령 `Slidev: AI 에이전트 연결 (Claude Code · Codex)`으로 연결합니다.
+
+### 변경
+- **여러 덱을 동시에 띄울 수 있습니다.** md 파일마다 포트를 하나씩 씁니다. 다른 md를 열어도 먼저 띄운 서버가 꺼지지 않고, `openWithSlidev.port`(기본 3030)부터 다음 빈 포트에 새로 뜹니다. 포트를 찾는 횟수 제한(3회)도 없앴습니다. 같은 파일을 다시 띄우면 쓰던 포트를 이어받습니다. 터미널 이름에 포트가 함께 보입니다(`Slidev: slides.md :3030`).
+- `openWithSlidev.stopOnClose`는 md의 편집기 탭을 닫을 때만 서버를 끕니다. 에이전트나 다른 확장이 탭 없이 문서를 열었다 닫을 때는 꺼지지 않습니다.
+- 확장이 VS Code를 켤 때 함께 시작합니다. md 파일을 열기 전에도 에이전트가 미리보기를 띄울 수 있게 하기 위해서입니다.
+
 ### 수정
+- 태블릿 발표(Present to Tablets) 서버가 쓰는 포트를 macOS에서 빈 포트로 잘못 보던 문제를 고쳤습니다.
 - **덱 폴더 밖의 테마가 대괄호(`[ ]`)가 든 폴더에 있어도 HTML에 테마가 제대로 들어갑니다.** 프런트매터에 `theme: ../[01] 테마/hossam`처럼 덱 폴더 밖의 테마를 대괄호가 든 경로로 적으면, Build with Slidev로 만든 HTML 한 파일에서 테마의 스타일(`styles/`)과 전역 레이어(`global-top.vue` 등) · `setup/` 파일이 빠졌습니다. 미리보기와 PDF 등 다른 형식은 영향이 없었습니다. 명령줄(`node cli.js build …`)에도 적용됩니다.
 
 ## [0.13.1] - 2026-12-09

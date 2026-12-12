@@ -54,6 +54,7 @@ code --install-extension open-with-slidev-local.vsix --force
   - 테마를 처음 받는 상황(캐시가 빈 상태)에서도 된다. 캐시는 `~/Library/Application Support/Code/User/globalStorage/leekh.open-with-slidev/themes`입니다.
   - 프런트매터에 npm 테마(예: `theme: seriph`)를 적은 덱도 열린다 (테마 처리를 건드렸다면 필수).
 - 명령줄: `node cli.js build <md>`가 VS Code에서 만든 것과 같은 `.html` · `.pdf`를 내는지 확인합니다 (`cli.js` · `build.js` · `encrypt.js`나 `extension.js`의 빌드 · 테마 함수를 건드렸다면 필수). `cli.js`는 `extension.js`의 순수 함수(`themePlan` · `EXPORTS` · `exportCommand` 등)를 불러 쓰므로, 빌드 규칙은 그 함수에서 고칩니다. HTML 크기는 VS Code 안에서 빌드한 것보다 30KB쯤 큽니다. 환경 변수 `VSCODE_*`가 있으면 Slidev 빌드에 아이콘 일부가 빠지기 때문이며, 슬라이드 내용은 같습니다.
+- AI 에이전트 도구: `mcp.js` · `extension.js`의 「AI 에이전트」 절 · `vite-cache.js` · 포트 선택을 건드렸다면, 덱 3개를 `slidev_open`으로 **동시에** 열어 포트가 모두 다르고 브라우저에서 모두 그려지는지 확인합니다. MCP 서버는 `node <globalStorage>/leekh.open-with-slidev/mcp.js`에 JSON-RPC를 한 줄씩 넣어 시험합니다. 도구 설명과 `INSTRUCTIONS`는 에이전트가 이 확장을 먼저 쓰게 하는 글이므로, 도구가 바뀌면 함께 고칩니다.
 - `extension.js`의 순수 함수는 `vscode` 없이 Node로 바로 시험할 수 있습니다. 예: `node -e "const e=require('./extension.js'); e.ensureRepoTheme('/tmp/c', e.CATALOG[0], {}).then(console.log)"`
 - 직접 클릭할 수 없을 때는 `@vscode/test-electron`으로 별도 VS Code를 내려받아, VSIX를 푼 `extension/` 폴더를 `extensionDevelopmentPath`로 띄우고 `openWithSlidev.open` 명령을 파일 URI로 실행합니다. 서버 포트(3030부터)에 HTTP 200이 오는지 확인합니다. 외부 브라우저가 열리지 않게 `openWithSlidev.previewIn`을 `vscode`로 둡니다. 이때 함정이 세 가지 있습니다.
   - VS Code 터미널에서 실행하면 `ELECTRON_RUN_AS_NODE`가 설정돼 있어 Node로 뜹니다. `env -u ELECTRON_RUN_AS_NODE`로 실행합니다.

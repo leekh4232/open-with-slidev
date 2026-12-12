@@ -10,13 +10,14 @@
 
 🌐 **소개 페이지 · [open-with-slidev.hossam.kr](https://open-with-slidev.hossam.kr/)**
 
-마크다운 파일을 우클릭하고 **Open with Slidev** 를 누르면 그 파일이 [Slidev](https://sli.dev) 슬라이드로 열립니다. 터미널을 열고, 프로젝트 폴더로 이동하고, 명령을 입력하는 과정이 메뉴 하나로 줄어듭니다. **Present to Tablets** 를 누르면 청중과 발표자가 같은 Wi-Fi의 태블릿으로 접속하고, 발표자가 쪽을 넘기면 청중 화면도 함께 넘어갑니다. **Build with Slidev** 하위 메뉴에서는 슬라이드를 HTML 파일 하나, PDF, PPTX, PNG, Markdown으로 내보냅니다. 같은 빌드를 VS Code 없이 터미널에서 실행하는 명령줄(`cli.js`)도 들어 있습니다.
+마크다운 파일을 우클릭하고 **Open with Slidev** 를 누르면 그 파일이 [Slidev](https://sli.dev) 슬라이드로 열립니다. 터미널을 열고, 프로젝트 폴더로 이동하고, 명령을 입력하는 과정이 메뉴 하나로 줄어듭니다. **Present to Tablets** 를 누르면 청중과 발표자가 같은 Wi-Fi의 태블릿으로 접속하고, 발표자가 쪽을 넘기면 청중 화면도 함께 넘어갑니다. **Build with Slidev** 하위 메뉴에서는 슬라이드를 HTML 파일 하나, PDF, PPTX, PNG, Markdown으로 내보냅니다. 같은 빌드를 VS Code 없이 터미널에서 실행하는 명령줄(`cli.js`)도 들어 있습니다. Claude Code · GitHub Copilot · Codex 같은 **AI 에이전트**는 이 기능들을 도구로 불러 슬라이드를 만들고 미리보기까지 띄웁니다.
 
 ## 할 수 있는 것
 
 - **우클릭 한 번으로 실행**: 편집기 본문, 편집기 탭, 탐색기의 `.md` 파일 어디서든 메뉴가 보입니다.
 - **Slidev 자동 탐색**: Slidev가 설치된 프로젝트가 md 파일 위쪽에 있으면 그 Slidev로, 없으면 전역(`npm -g`) Slidev로 실행하고 그 경로를 설정에 기록합니다. 전역에도 없으면 터미널에서 직접 설치할 명령을 알림으로 안내합니다. 저장소마다 `node_modules`를 만들지 않습니다.
-- **한 번에 하나**: 다른 md를 열면 이전에 띄운 서버를 끄고 새 파일로 다시 띄웁니다. 설정한 포트가 다른 프로그램에 막혀 있으면 1씩 올려 최대 3회 다시 시도합니다.
+- **여러 덱을 동시에**: md 파일마다 포트를 하나씩 써서(3030, 3031, 3032 …) 여러 슬라이드를 함께 띄워 놓고 만듭니다. 같은 파일을 다시 열면 이미 띄운 서버를 보여 줍니다. 다른 프로그램이 쓰는 포트는 건너뜁니다.
+- **AI 에이전트 도구**: Claude Code · GitHub Copilot · Codex에 슬라이드를 만들어 달라고 하면, 에이전트가 이 확장으로 미리보기를 띄우고 이미지로 확인하고 파일로 내보냅니다.
 - **진행 상황 표시**: 터미널에 파일·루트·포트·테마·실행 명령을 색이 입혀진 영어 배너로 보여 주고, 서버가 뜰 때까지 경과 시간이 보이는 알림을 띄웁니다(취소 가능).
 - **미리보기 위치 선택**: 외부 브라우저 또는 VS Code 안 Simple Browser 탭(편집기 옆) 중 고를 수 있습니다.
 - **내장 테마 32종**: 공식 갤러리 테마 28종과 추천 테마 4종을 이름만으로 씁니다. 프로젝트에 설치돼 있지 않아도 처음 쓸 때 npm에서 내려받아 캐시에 두고, 프런트매터에 `theme`가 없는 파일에는 설정에서 고른 기본 테마를 적용합니다.
@@ -59,7 +60,7 @@ Slidev는 이렇게 찾습니다.
 
 명령 팔레트(`Cmd/Ctrl+Shift+P`)에서 `Slidev: Open with Slidev`로도 실행할 수 있습니다. md 편집기가 열려 있지 않으면 워크스페이스의 md 파일 목록이 떠서 고를 수 있습니다.
 
-다른 md를 열면 이전 서버는 자동으로 꺼지고 새 파일로 다시 뜹니다. 서버를 끄려면 해당 터미널에서 `Ctrl+C`를 누르거나 터미널을 닫습니다. `openWithSlidev.stopOnClose`를 켜면 md 편집기를 닫을 때 서버도 함께 꺼집니다.
+다른 md를 열면 다음 빈 포트에 서버가 하나 더 뜨고, 먼저 띄운 슬라이드는 그대로 남습니다. 터미널 이름에 파일 이름과 포트가 보입니다(`Slidev: slides.md :3030`). 서버를 끄려면 해당 터미널에서 `Ctrl+C`를 누르거나 터미널을 닫습니다. `openWithSlidev.stopOnClose`를 켜면 md 편집기 탭을 닫을 때 그 파일의 서버도 함께 꺼집니다.
 
 ### 태블릿 발표
 
@@ -176,6 +177,30 @@ node $cli build slides.md
 - 실패한 파일은 `❌ 파일 이름: 무엇이 실패했는지: 원인` 한 줄로 알리고 다음 파일로 넘어갑니다. 원인은 Slidev · npm이 낸 오류 줄에서 가져오며, 전체 출력은 그 위에 그대로 남습니다. 예: `❌ slides.md: HTML 빌드에 실패했습니다: The theme "slidev-theme-xyz" was not found and cannot prompt for installation`
 - `Ctrl+C`로 중단하면 돌던 Slidev를 함께 끝내고 종료 코드 130으로 끝납니다. 비밀번호를 걸기 전의 PDF는 지워서, 암호화되지 않은 PDF가 남지 않습니다.
 
+### AI 에이전트
+
+AI 에이전트에게 "이 내용으로 Slidev 슬라이드를 만들어 줘"라고 하면, 에이전트가 이 확장의 도구를 먼저 씁니다. 확장이 MCP 서버(에이전트에 도구를 알려 주는 표준 방식)를 함께 제공합니다.
+
+| 에이전트 | 연결 방법 |
+|:--|:--|
+| GitHub Copilot (에이전트 모드) | 자동. VS Code 1.101 이상에서 확장을 설치하면 도구 목록에 나타납니다. |
+| Claude Code · Codex | 처음 한 번 뜨는 알림에서 **연결**을 누르거나, 명령 팔레트에서 `Slidev: AI 에이전트 연결 (Claude Code · Codex)`을 실행합니다. 각 프로그램의 사용자 설정에 등록되며, 새로 시작하는 대화부터 적용됩니다. |
+| 그 밖의 MCP 지원 에이전트 | 명령 `node "<확장 저장소>/mcp.js"`를 MCP 서버로 등록합니다. 확장 저장소는 macOS에서 `~/Library/Application Support/Code/User/globalStorage/leekh.open-with-slidev`, Windows에서 `%APPDATA%\Code\User\globalStorage\leekh.open-with-slidev`입니다. |
+
+에이전트가 쓰는 도구는 다섯 가지입니다.
+
+| 도구 | 하는 일 |
+|:--|:--|
+| `slidev_open` | md를 미리보기로 띄우고 주소를 돌려줍니다. 이미 떠 있으면 그 주소를 돌려줍니다. 프런트매터의 `theme`를 바꾼 뒤에는 `restart`로 다시 띄웁니다. |
+| `slidev_list` | 지금 떠 있는 미리보기의 파일 · 주소 · 포트를 보여 줍니다. |
+| `slidev_stop` | 미리보기 하나를 끕니다. |
+| `slidev_build` | HTML · PDF · PPTX · PNG · Markdown으로 내보냅니다. 에이전트는 PNG로 쪽마다 넘침이나 깨짐을 확인합니다. |
+| `slidev_themes` | 이름만으로 쓸 수 있는 내장 테마를 보여 줍니다. |
+
+- 미리보기 도구는 VS Code 창이 열려 있어야 합니다. 창이 여럿이면 그 파일이 든 폴더를 연 창에 띄웁니다. `slidev_build`와 `slidev_themes`는 VS Code 없이도 됩니다.
+- 확장과 에이전트는 이 컴퓨터 안(`127.0.0.1`)에서만 통신하고, 창마다 새로 만드는 토큰을 아는 요청만 받습니다.
+- 연결을 끊으려면 `claude mcp remove --scope user open-with-slidev` 또는 `codex mcp remove open-with-slidev`를 실행합니다.
+
 ## 내장 테마
 
 아래 이름을 md 프런트매터에 쓰거나(`theme: terminal`), 설정 `openWithSlidev.defaultTheme` 드롭다운에서 고르면 됩니다. 프로젝트에 해당 패키지가 이미 설치돼 있으면 그것을 쓰고, 없으면 처음 한 번 내려받아 캐시에 둔 뒤 `--theme` 절대 경로로 넘깁니다.
@@ -217,14 +242,14 @@ sidebar: true      # 생략하면 켬
 | `openWithSlidev.slidevPath` | (자동) | 전역 Slidev의 `@slidev/cli` 패키지 폴더(예: `/opt/homebrew/lib/node_modules/@slidev/cli`). 비우면 처음 실행 때 자동으로 찾아 기록하고, 없으면 직접 설치하라고 안내합니다. 미리 적어 둘 수 있습니다. 사용자 설정에 기기별로 저장됩니다. |
 | `openWithSlidev.extraArgs` | (없음) | 명령 끝에 덧붙일 인자. 예: `--remote`(다른 기기에서 접속), `--log info` |
 | `openWithSlidev.onRerun` | `focus` | 같은 파일을 다시 열 때 `focus`는 기존 터미널을 보여 주고 슬라이드를 `previewIn`에 맞춰 다시 엽니다(`browser`면 브라우저 새 탭, `vscode`면 Simple Browser). `restart`는 서버를 끄고 다시 띄웁니다. |
-| `openWithSlidev.port` | `3030` | 시작 포트. 다른 프로그램이 쓰고 있으면 1씩 올려 최대 3회 다시 시도합니다. |
+| `openWithSlidev.port` | `3030` | 시작 포트. md 파일마다 이 번호부터 빈 포트를 하나씩 씁니다. 다른 프로그램이 쓰는 번호는 건너뜁니다. |
 | `openWithSlidev.projectRoot` | (자동) | 프로젝트 루트. md 상대 경로와 테마 경로의 기준이고, 여기(또는 위쪽)에 `node_modules/@slidev/cli`가 있으면 그것으로 실행합니다. 비우면 md 파일 위쪽에서 Slidev가 설치된 폴더를 찾고, 없으면 워크스페이스 폴더입니다. 절대 경로 또는 워크스페이스 기준 상대 경로. |
 | `openWithSlidev.defaultTheme` | `""` (지정 안 함) | 프런트매터에 `theme`가 없을 때 쓸 내장 테마(드롭다운). 처음 쓸 때 npm에서 내려받습니다. "지정 안 함"이면 Slidev 기본 동작입니다. 프런트매터의 `theme`가 우선합니다. |
 | `openWithSlidev.defaultThemePath` | (없음) | 내장 목록에 없는 기본 테마: 폴더 경로(절대 또는 프로젝트 루트 기준) 또는 npm 테마 이름. 값이 있으면 드롭다운보다 우선합니다. |
 | `openWithSlidev.openPresenter` | `false` | 발표자 모드(`/presenter`)도 외부 브라우저로 함께 엽니다. |
 | `openWithSlidev.presenterPassword` | (없음) | **Present to Tablets**로 띄울 때 발표자 화면의 비밀번호. 영문 · 숫자 · `-` · `_`만 씁니다. 비우면 실행할 때마다 6자를 새로 만듭니다. 설정에 평문으로 저장됩니다. |
 | `openWithSlidev.filePatterns` | `["**/*.md"]` | 편집기 우클릭 메뉴를 보일 파일(glob, 워크스페이스 기준). 폴더 없이 쓰면 파일 이름만 비교합니다. 탐색기 메뉴는 `.md` 전체에 보이고 실행 시 검사합니다. |
-| `openWithSlidev.stopOnClose` | `false` | md 편집기를 닫으면 그 파일의 서버(터미널)도 끕니다. |
+| `openWithSlidev.stopOnClose` | `false` | md 편집기 탭을 닫으면 그 파일의 서버(터미널)도 끕니다. |
 | `openWithSlidev.pdfPassword` | (없음) | `PDF (.pdf, 비밀번호 설정)`과 `HTML + PDF(비밀번호 설정) 일괄 빌드`가 PDF에 거는 기본 비밀번호. 비우면 실행할 때마다 입력 창으로 받습니다. 비밀번호 설정이 붙지 않은 메뉴에는 적용하지 않습니다. 설정에 평문으로 저장됩니다. |
 
 설정 예시:
@@ -242,9 +267,9 @@ sidebar: true      # 생략하면 켬
 ## 동작 순서
 
 1. 파일이 `filePatterns`에 맞는지 확인하고, 수정 중이면 저장합니다.
-2. 프로젝트 루트를 정합니다. `projectRoot` 설정 → 자동 탐색 → 워크스페이스 폴더 → 파일 폴더 순입니다. 같은 파일의 서버가 아직 시작 중이면 새로 띄우지 않고 그 터미널을 보여 줍니다. 다른 파일의 서버가 돌고 있으면 그 터미널을 닫아 끕니다(한 번에 하나).
+2. 프로젝트 루트를 정합니다. `projectRoot` 설정 → 자동 탐색 → 워크스페이스 폴더 → 파일 폴더 순입니다. 같은 파일의 서버가 아직 시작 중이면 새로 띄우지 않고 그 터미널을 보여 줍니다. 다른 파일의 서버는 그대로 둡니다.
 3. 쓸 Slidev를 정합니다. 루트(또는 위쪽)의 `node_modules/@slidev/cli`가 있으면 그것, 없으면 전역 Slidev입니다. 전역은 `slidevPath` 설정 → `npm root -g` → PATH 순으로 찾아 설정에 기록하고, 없으면 터미널에서 `npm install -g`로 직접 설치하라고 알립니다(설치 확인을 누르면 다시 찾습니다).
-4. `port`부터 비어 있는 포트를 찾습니다(다른 프로그램이 쓰고 있으면 +1, 최대 3회).
+4. `port`부터 1씩 올리며 비어 있는 포트를 찾습니다. 같은 파일을 다시 띄울 때는 쓰던 포트를 이어받습니다. Slidev가 쓰는 Vite 캐시도 포트별 폴더(`@slidev/cli/node_modules/.vite/port-<포트>`)로 나눠, 동시에 띄운 덱끼리 캐시를 덮어쓰지 않게 합니다.
 5. 테마를 정합니다. 프런트매터의 테마 이름이 프로젝트에 없고 내장 목록에 있으면 캐시에서, 프런트매터에 테마가 없으면 `defaultThemePath` 또는 `defaultTheme`에서 가져와 `--theme`로 넘깁니다.
 6. 루트에서 `command`(`${slidev}`는 3번의 실행 파일, `${file}`은 상대 경로)에 `--port`, `--open`(브라우저 모드), `--remote <비밀번호>`(태블릿 발표), `--theme`(필요할 때), `extraArgs`를 붙여 터미널에서 실행합니다. 터미널에는 확장에 든 실행기(`node launch.js …`) 한 줄만 보내고, 실행기가 배너를 찍은 뒤 그 명령을 같은 터미널에서 돌립니다.
 7. 서버가 HTTP 응답을 줄 때까지(최대 5분) 경과 시간 알림을 보여 준 뒤 미리보기와 발표자 모드를 엽니다. 태블릿 발표는 미리보기 대신 청중용 · 발표자용 접속 주소와 QR 코드를 보여 주는 패널을 엽니다. 서버가 뜨기 전에 Slidev 명령이 끝나면(테마 설치 실패, 문법 오류 등) 기다리지 않고 종료 코드와 함께 바로 알립니다(터미널 셸 통합이 켜진 경우).
@@ -265,7 +290,7 @@ code --install-extension open-with-slidev-<버전>.vsix
 
 ## 개발
 
-빌드 도구 없이 순수 JavaScript로 되어 있습니다. 파일은 `package.json`(메뉴·설정 정의), `extension.js`(동작), `build.js`(HTML 한 파일 빌더, 다른 형식은 `slidev export`를 그대로 씁니다), `cli.js`(명령줄 빌드, `extension.js`의 함수를 불러 씁니다), `glob-fix.js`(경로에 대괄호가 있을 때 Slidev가 컴포넌트를 찾게 하는 보정), `themes.json`(내장 테마 목록), `docs/`(소개 페이지, GitHub Pages로 게시)입니다. `hossam` 테마는 별도 저장소 [slidev-themes](https://github.com/leekh4232/slidev-themes)에 있습니다.
+빌드 도구 없이 순수 JavaScript로 되어 있습니다. 파일은 `package.json`(메뉴·설정 정의), `extension.js`(동작), `build.js`(HTML 한 파일 빌더, 다른 형식은 `slidev export`를 그대로 씁니다), `cli.js`(명령줄 빌드, `extension.js`의 함수를 불러 씁니다), `mcp.js`(AI 에이전트용 MCP 서버, 미리보기는 VS Code 창의 확장에 맡기고 빌드는 `cli.js`로 합니다), `vite-cache.js`(동시에 띄운 덱의 Vite 캐시를 나누는 보정), `glob-fix.js`(경로에 대괄호가 있을 때 Slidev가 컴포넌트를 찾게 하는 보정), `themes.json`(내장 테마 목록), `docs/`(소개 페이지, GitHub Pages로 게시)입니다. `hossam` 테마는 별도 저장소 [slidev-themes](https://github.com/leekh4232/slidev-themes)에 있습니다.
 
 ```bash
 npm install                                   # 패키징 도구(@vscode/vsce) 설치
